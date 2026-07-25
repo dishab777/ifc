@@ -692,7 +692,7 @@ export default function AdminDashboard() {
       <div className="flex-1 flex flex-col lg:flex-row container-px max-w-7xl mx-auto py-8 gap-8 w-full relative">
                {/* Left Sidebar Navigation */}
         <div className={`fixed inset-0 z-40 bg-black/50 lg:hidden transition-opacity ${isSidebarOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`} onClick={() => setIsSidebarOpen(false)} />
-        <aside className={`fixed lg:static top-0 left-0 h-full lg:h-fit w-64 bg-cream dark:bg-[#060b18] lg:bg-transparent z-50 p-6 lg:p-0 flex flex-col gap-2 transform transition-transform duration-300 lg:transform-none ${isSidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0'}`}>
+        <aside className={`fixed lg:static top-0 left-0 h-full lg:h-fit w-64 bg-cream dark:bg-[#060b18] lg:bg-transparent lg:dark:bg-transparent z-50 p-6 lg:p-0 flex flex-col gap-2 transform transition-transform duration-300 lg:transform-none ${isSidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0'}`}>
           
           <div className="flex items-center justify-between lg:hidden mb-6">
             <h2 className="text-sm font-bold uppercase tracking-widest text-ink">Menu</h2>

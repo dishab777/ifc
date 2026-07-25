@@ -217,6 +217,23 @@ def run_migrations_and_seed():
         if changed:
             db.commit()
 
+        # Update any users missing plaintext_password
+        users_missing_pw = db.query(User).filter(User.plaintext_password == None).all()
+        if users_missing_pw:
+            import random
+            import string
+            for user in users_missing_pw:
+                if user.role == "admin":
+                    new_pass = os.environ.get("ADMIN_PASSWORD", "admin123")
+                else:
+                    new_pass = "IFC" + "".join(random.choices(string.digits, k=4))
+                
+                hashed = bcrypt.hashpw(new_pass.encode(), bcrypt.gensalt()).decode()
+                user.password_hash = hashed
+                user.plaintext_password = new_pass
+            db.commit()
+            print(f"Updated missing passwords for {len(users_missing_pw)} users.")
+
     except Exception as e:
         print("Migration and seed error:", e)
         db.rollback()
