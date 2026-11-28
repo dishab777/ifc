@@ -1,13 +1,4 @@
-node_modules/
-.next/
-.vercel/
-__pycache__/
-*.pyc
-.env
+node_modules
+.next
 .env.local
-local.db
-venv/
-.DS_Store
-
-.vercel
-.env*
+*.log

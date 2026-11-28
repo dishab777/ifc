@@ -1,0 +1,1 @@
+import {Nav} from "@/components/Nav"; import Link from "next/link"; export default function NotFound(){return <><Nav/><main className="shell section"><h1>Product not found</h1><p>The product may no longer be in the public catalogue.</p><Link className="btn" href="/catalogue">Return to catalogue</Link></main></>}

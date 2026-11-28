@@ -1,0 +1,6 @@
+insert into categories(name,slug) values ('Desk Essentials','desk-essentials'),('Drinkware','drinkware'),('Technology','technology') on conflict do nothing;
+insert into brands(name) values ('Northstar Goods'),('Civic Studio') on conflict do nothing;
+insert into products(product_code,product_name,description,category_id,brand_id,corporate_price,mrp,moq,stock_quantity,ready_stock,colours,material,branding_options,is_new_arrival,is_featured) values
+('IFC-DEMO-001','Aster insulated tumbler','Fictional sample product for development and design preview.',(select id from categories where slug='drinkware'),(select id from brands where name='Northstar Goods'),899,1299,25,80,true,array['Navy','Ivory'],'Stainless steel',array['Laser engraving'],true,true),
+('IFC-DEMO-002','Harbor notebook set','Fictional sample product for development and design preview.',(select id from categories where slug='desk-essentials'),(select id from brands where name='Civic Studio'),549,799,50,0,false,array['Charcoal'],'Paper',array['Foil stamp'],true,false),
+('IFC-DEMO-003','Orbit charging stand','Fictional sample product for development and design preview.',(select id from categories where slug='technology'),(select id from brands where name='Northstar Goods'),1199,1699,20,36,true,array['Black'],'Aluminium',array['UV print'],false,true) on conflict(product_code) do nothing;
