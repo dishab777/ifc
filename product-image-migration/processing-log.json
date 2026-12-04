@@ -1,0 +1,58 @@
+[
+  {
+    "product_code": "KC-04",
+    "original_image_filename": "codex-clipboard-ab59dee8-a233-4315-9a7c-242596c2de20.png",
+    "edited_image_filename": "KC-04.webp",
+    "local_folder_path": "public/product-images/keychains/KC-04.webp",
+    "supabase_bucket": "catalogue-images",
+    "supabase_storage_path": "keychains/KC-04.webp",
+    "product_database_record_id": "1ab763b6-b81e-4b96-baff-803b988c7b7a",
+    "status": "Website verified",
+    "upload_status": "Uploaded to Supabase",
+    "database_update_status": "Database updated",
+    "website_verification_status": "Verified locally",
+    "notes": "Conservative non-generative cleanup selected after generative output altered supplied branding. Storage object and image relation verified; local product detail page returned 200 and rendered the stored image URL."
+  },
+  {
+    "product_code": "KC-01",
+    "original_image_filename": "KC-01.png",
+    "edited_image_filename": "KC-01.webp",
+    "local_folder_path": "public/product-images/keychains/KC-01.webp",
+    "supabase_bucket": "catalogue-images",
+    "supabase_storage_path": "keychains/KC-01.webp",
+    "product_database_record_id": "16532cf8-629b-4163-9ff6-c88e106db123",
+    "status": "Website verified",
+    "upload_status": "Uploaded to Supabase",
+    "database_update_status": "Database updated",
+    "website_verification_status": "Verified locally",
+    "notes": "Conservative non-generative cleanup selected after generative output altered supplied branding. Storage object and image relation verified; local product detail page returned 200 and rendered the stored image URL."
+  },
+  {
+    "product_code": "KC-02",
+    "original_image_filename": "KC-02.png",
+    "edited_image_filename": "KC-02.webp",
+    "local_folder_path": "public/product-images/keychains/KC-02.webp",
+    "supabase_bucket": "catalogue-images",
+    "supabase_storage_path": "keychains/KC-02.webp",
+    "product_database_record_id": "a7c8a582-3246-4b1f-9d20-fc87d3326248",
+    "status": "Website verified",
+    "upload_status": "Uploaded to Supabase",
+    "database_update_status": "Database updated",
+    "website_verification_status": "Verified locally",
+    "notes": "Conservative non-generative cleanup selected after generative output altered supplied branding. Storage object and image relation verified; local product detail page returned 200 and rendered the stored image URL. Warning: the existing product name is TITAN while the supplied KC-02 image displays TATA Motors; no product fields were changed."
+  },
+  {
+    "product_code": "KC-03",
+    "original_image_filename": "KC-03.png",
+    "edited_image_filename": "KC-03.webp",
+    "local_folder_path": "public/product-images/keychains/KC-03.webp",
+    "supabase_bucket": "catalogue-images",
+    "supabase_storage_path": "keychains/KC-03.webp",
+    "product_database_record_id": "79636265-b504-49e4-a298-770302939623",
+    "status": "Website verified",
+    "upload_status": "Uploaded to Supabase",
+    "database_update_status": "Database updated",
+    "website_verification_status": "Verified locally",
+    "notes": "Studio cleanup used after deterministic extraction could not clean the strong source-page pattern without damaging the ring. Storage object and image relation verified; local product detail page returned 200 and rendered the stored image URL. Warning: existing product name is SBI while supplied KC-03 artwork displays TITAN; no product fields were changed."
+  }
+]
