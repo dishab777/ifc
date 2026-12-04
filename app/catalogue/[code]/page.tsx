@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Nav } from "@/components/Nav";
+import { Footer } from "@/components/Footer";
 import { PriceSummary, sourcePrices } from "@/components/ProductCard";
 import { productByCode } from "@/lib/catalogue";
 
@@ -29,5 +30,5 @@ export default async function Detail({ params }: { params: Promise<{ code: strin
         {specifications.length > 0 && <div className="spec-grid">{specifications.map(([label, value]) => <div key={label}><b>{label}</b><span>{value}</span></div>)}</div>}
       </div>
     </div>
-  </main></>;
+  </main><Footer /></>;
 }

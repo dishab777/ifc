@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Nav } from "@/components/Nav";
+import { Footer } from "@/components/Footer";
 import { ProductCard } from "@/components/ProductCard";
+import { CatalogueExport } from "@/components/CatalogueExport";
 import { listCategories, listProducts } from "@/lib/catalogue";
 
 export default async function Catalogue({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -33,10 +35,11 @@ export default async function Catalogue({ searchParams }: { searchParams: Promis
       </div>
       {categories.length > 0 && <nav className="category-pills" aria-label="Browse categories"><Link className="category-pill" href="/catalogue">All products</Link>{categories.map(category => <Link className="category-pill" key={category.slug} href={`/catalogue?category=${encodeURIComponent(category.slug)}`}>{category.name}</Link>)}</nav>}
       <p className="meta">{result.total} products · PDF exports include at most {process.env.MAX_PDF_PRODUCTS || 100} products</p>
-      <ExportButton query={Object.fromEntries(activeQuery)} />
+      <CatalogueExport query={Object.fromEntries(activeQuery)} />
       {result.products.length ? <div className="grid" style={{ marginTop:20 }}>{result.products.map((product:any) => <ProductCard product={product} selectable key={product.id} />)}</div> : <div className="empty">No products match these filters yet. Try broadening your search.</div>}
+      {result.total > result.limit && <nav className="category-pills" aria-label="Pagination" style={{ justifyContent:"center" }}>
+        {Array.from({ length: Math.ceil(result.total / result.limit) }, (_, index) => index + 1).slice(0, 12).map(number => <Link className="category-pill" key={number} href={`/catalogue?${new URLSearchParams({...Object.fromEntries(activeQuery), page:String(number)}).toString()}`}>{number}</Link>)}
+      </nav>}
     </section>
-  </main></>;
+  </main><Footer /></>;
 }
-
-function ExportButton({ query }: { query: Record<string, string> }) { return <form action="/api/catalogue/export" method="post"><input type="hidden" name="query" value={JSON.stringify(query)} /><button className="btn" type="submit">Download filtered PDF</button></form>; }

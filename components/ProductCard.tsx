@@ -31,16 +31,22 @@ export function PriceSummary({ product }: { product: Product }) {
 }
 
 export function ProductCard({ product, selectable = false }: { product: Product; selectable?: boolean }) {
-  const image = product.product_images?.sort((a, b) => a.sort_order - b.sort_order)[0];
+  const image = [...(product.product_images || [])].sort((a, b) => a.sort_order - b.sort_order)[0];
   return <article className="card product-card">
-    <div className="image product-image">{image ? <img src={image.url} alt={image.alt_text || product.product_name} loading="lazy" /> : <span>Image not available</span>}</div>
+    <div className="product-image">
+      {image ? <img src={image.url} alt={image.alt_text || product.product_name} loading="lazy" /> : <span className="image-placeholder">Image not available</span>}
+      <span className="stock-badge">{product.ready_stock ? "Ready stock" : "Made to order"}</span>
+    </div>
     <div className="cardbody">
       {selectable && <label className="select-product"><input aria-label={`Select ${product.product_name}`} type="checkbox" data-code={product.product_code} /> Select for PDF</label>}
       <div className="meta">{product.product_code} · {product.category?.name || "Catalogue"}</div>
       <Link href={`/catalogue/${encodeURIComponent(product.product_code)}`}><h3>{product.product_name}</h3></Link>
-      {product.description && <p className="detail-copy" style={{ fontSize: ".87rem", marginBottom: 14 }}>{product.description}</p>}
-      <div className="product-bottom"><div><PriceSummary product={product} /><small>MOQ {product.moq || "on request"}</small></div><span className={`stock ${product.ready_stock ? "in" : "out"}`}>{product.ready_stock ? "Ready stock" : "Made to order"}</span></div>
-      <Link className="meta" style={{ marginTop: 15, color: "var(--primary)" }} href={`/contact?interest=${encodeURIComponent(`${product.product_name} (${product.product_code})`)}`}>Add to enquiry →</Link>
+      {product.description && <p className="product-description">{product.description}</p>}
+      <div className="product-bottom"><div><PriceSummary product={product} /><small>MOQ {product.moq || "on request"}</small></div></div>
+      <div className="card-actions">
+        <Link className="btn alt small" href={`/catalogue/${encodeURIComponent(product.product_code)}`}>View details</Link>
+        <Link className="btn small" href={`/contact?interest=${encodeURIComponent(`${product.product_name} (${product.product_code})`)}`}>Enquire</Link>
+      </div>
     </div>
   </article>;
 }
