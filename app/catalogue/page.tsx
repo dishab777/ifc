@@ -28,7 +28,7 @@ export default async function Catalogue({ searchParams }: { searchParams: Promis
       <button className="btn" style={{ marginTop:16, width:"100%" }}>Apply filters</button>
       {Object.keys(p).length > 0 && <Link href="/catalogue" className="btn alt" style={{ marginTop:8, width:"100%" }}>Clear all</Link>}
     </form></aside>
-    <section>
+    <section className="catalogue-main">
       <div className="eyebrow">Product catalogue</div>
       <div className="toolbar"><div><h1>{p.category ? categories.find(category => category.slug === p.category)?.name || "Collection" : "Find the right fit"}</h1><p style={{ margin:"7px 0 0", color:"var(--muted)" }}>Curated for corporate gifting, branding and procurement.</p></div>
         <form className="sort-form"><input type="hidden" name="q" value={p.q || ""} /><input type="hidden" name="category" value={p.category || ""} /><button className="btn alt">Apply</button><select className="field" name="sort" defaultValue={p.sort || "newest"} aria-label="Sort products"><option value="newest">Newest first</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option><option value="code">Product code</option><option value="ready">Ready stock first</option></select></form>

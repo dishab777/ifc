@@ -58,11 +58,26 @@ export function CollectionSlideshow({ images }: { images: Slide[] }) {
   const previous = previousIndex === null ? null : availableImages[previousIndex];
   if (!current) return null;
 
+  function fitImage(image: HTMLImageElement) {
+    const aspect = image.naturalWidth / Math.max(image.naturalHeight, 1);
+    image.classList.toggle("is-contained", aspect < .72 || aspect > 1.65);
+  }
+
+  function SlideFrame({ slide, variant }: { slide: Slide; variant: "active" | "previous" | "next" }) {
+    return (
+      <span key={`${variant}-${slide.url}`} className={`collection-slide-frame is-${variant}`}>
+        <img className="collection-slide-bg" src={slide.url} alt="" loading="lazy" decoding="async" onLoad={event => fitImage(event.currentTarget)} onError={() => setFailedUrls(urls => [...urls, slide.url])} />
+        <span className="collection-slide-tint" />
+        <img className="collection-slide-fg" src={slide.url} alt="" loading="lazy" decoding="async" onLoad={event => fitImage(event.currentTarget)} onError={() => setFailedUrls(urls => [...urls, slide.url])} />
+      </span>
+    );
+  }
+
   return (
     <span ref={root} className="collection-slideshow" aria-hidden="true" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <img key={current.url} className="collection-slide is-active" src={current.url} alt="" loading="lazy" decoding="async" onError={() => { setPreviousIndex(null); setFailedUrls(urls => [...urls, current.url]); }} />
-      {previous && previous.url !== current.url && <img key={previous.url} className="collection-slide is-previous" src={previous.url} alt="" loading="lazy" decoding="async" onError={() => setFailedUrls(urls => [...urls, previous.url])} />}
-      {availableImages.length > 1 && <img key={next.url} className="collection-slide is-next" src={next.url} alt="" loading="lazy" decoding="async" onError={() => setFailedUrls(urls => [...urls, next.url])} />}
+      {previous && previous.url !== current.url && <SlideFrame slide={previous} variant="previous" />}
+      {availableImages.length > 1 && <SlideFrame slide={next} variant="next" />}
+      <SlideFrame slide={current} variant="active" />
     </span>
   );
 }

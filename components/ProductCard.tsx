@@ -32,7 +32,7 @@ export function PriceSummary({ product }: { product: Product }) {
 
 export function ProductCard({ product, selectable = false }: { product: Product; selectable?: boolean }) {
   const image = [...(product.product_images || [])].sort((a, b) => a.sort_order - b.sort_order)[0];
-  return <article className="card product-card">
+  return <article className="card product-card reveal-card">
     <div className="product-image">
       {image ? <img src={image.url} alt={image.alt_text || product.product_name} loading="lazy" /> : <span className="image-placeholder">Image not available</span>}
       <span className="stock-badge">{product.ready_stock ? "Ready stock" : "Made to order"}</span>

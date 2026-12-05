@@ -56,6 +56,14 @@ export function Nav() {
     };
   }, [pathname]);
 
+  useEffect(() => {
+    const nav = document.querySelector(".nav");
+    const updateHeader = () => nav?.classList.toggle("is-scrolled", window.scrollY > 12);
+    updateHeader();
+    window.addEventListener("scroll", updateHeader, { passive:true });
+    return () => window.removeEventListener("scroll", updateHeader);
+  }, []);
+
   return <nav className="nav" aria-label="Primary navigation">
     <div className="shell navin">
       <Link className="logo-link" href="/" aria-label="India Forms Centre home" onClick={() => setOpen(false)}>

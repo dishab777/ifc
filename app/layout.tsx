@@ -1,5 +1,6 @@
 import "./globals.css";
 import type { Metadata as NextMetadata } from "next";
+import { PageTransition } from "@/components/PageTransition";
 
 export const metadata: NextMetadata = {
   title: "India Forms Centre | Corporate Gifting",
@@ -16,7 +17,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           }}
         />
       </head>
-      <body>{children}</body>
+      <body><PageTransition>{children}</PageTransition></body>
     </html>
   );
 }

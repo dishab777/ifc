@@ -20,8 +20,8 @@ export default async function Detail({ params }: { params: Promise<{ code: strin
   return <><Nav /><main className="shell section">
     <div className="meta"><Link href="/catalogue">Catalogue</Link> / {product.category?.name || "Product"} / {product.product_code}</div>
     <div className="detail-grid">
-      <div className="image detail-image">{product.product_images?.[0] ? <img src={product.product_images[0].url} alt={product.product_images[0].alt_text || product.product_name} /> : "Image not available"}</div>
-      <div>
+      <div className="image detail-image reveal-card">{product.product_images?.[0] ? <img src={product.product_images[0].url} alt={product.product_images[0].alt_text || product.product_name} /> : "Image not available"}</div>
+      <div className="reveal-card" style={{ animationDelay:"80ms" }}>
         <div className="eyebrow">{product.product_code}</div>
         <h1 className="detail-heading">{product.product_name}</h1>
         {product.description && <p className="detail-copy">{product.description}</p>}
