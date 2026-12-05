@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { ProductCard } from "@/components/ProductCard";
-import { listCategories, listProducts } from "@/lib/catalogue";
+import { CollectionSlideshow } from "@/components/CollectionSlideshow";
+import { listCategories, listCollectionImages, listProducts } from "@/lib/catalogue";
 
 const collectionDescriptions: Record<string, string> = {
   "metal-keychain": "Practical metal accessories for everyday brand recall.",
@@ -15,9 +16,22 @@ const collectionDescriptions: Record<string, string> = {
 export default async function Home() {
   let products: any[] = [];
   let categories: { name: string; slug: string }[] = [];
-  try { [products, categories] = await Promise.all([listProducts({ limit:3, sort:"newest" }).then(result => result.products), listCategories()]); } catch {}
+  let collectionImages: Record<string, { url: string; alt_text: string | null }[]> = {};
+  try {
+    [products, categories] = await Promise.all([
+      listProducts({ limit:3, sort:"newest" }).then(result => result.products),
+      listCategories(),
+    ]);
+  } catch (error) {
+    console.error("Unable to load the homepage catalogue.", error);
+  }
+  try {
+    collectionImages = await listCollectionImages(categories.map(category => category.slug));
+  } catch (error) {
+    console.error("Unable to load homepage collection images.", error);
+  }
   return <><Nav /><main>
-    <section className="hero">
+    <section id="home" className="hero">
       <div className="shell hero-grid">
         <div>
           <div className="eyebrow">Established 1984 · Kolkata</div>
@@ -31,12 +45,12 @@ export default async function Home() {
 
     <section id="collections" className="section shell">
       <div className="collection-heading"><div><div className="eyebrow">Explore collections</div><h2>Designed for every brand moment.</h2></div><Link className="meta" href="/catalogue" style={{ color:"var(--primary)" }}>View all products →</Link></div>
-      {categories.length ? <div className="collection-grid">{categories.slice(0, 6).map((category, index) => <Link className="collection-card" href={`/catalogue?category=${encodeURIComponent(category.slug)}`} key={category.slug}>
-        <div className="collection-art" /><div className="collection-copy"><div className="meta">Collection 0{index+1}</div><h3>{category.name}</h3><p>{collectionDescriptions[category.slug] || "Explore verified products and current catalogue details."}</p></div>
+      {categories.length ? <div className="collection-grid">{categories.slice(0, 6).map((category, index) => <Link className="collection-card" href={`/catalogue?category=${encodeURIComponent(category.slug)}`} key={category.slug} aria-label={`Explore ${category.name} collection`}>
+        <div className="collection-art"><CollectionSlideshow images={collectionImages[category.slug] || []} /></div><div className="collection-copy"><div className="meta">Collection 0{index+1}</div><h3>{category.name}</h3><p>{collectionDescriptions[category.slug] || "Explore verified products and current catalogue details."}</p></div>
       </Link>)}</div> : <div className="empty">Collections will appear from the live product catalogue.</div>}
     </section>
 
-    <section id="expertise" className="section feature-band">
+    <section id="services" className="section feature-band">
       <div className="shell">
         <div className="section-heading"><div className="eyebrow">Our expertise</div><h2>One partner. A complete gifting experience.</h2></div>
         <div className="expertise-grid" style={{ marginTop:30 }}>
@@ -45,13 +59,13 @@ export default async function Home() {
       </div>
     </section>
 
-    <section className="section shell">
+    <section id="shop" className="section shell">
       <div className="collection-heading"><div><div className="eyebrow">Latest additions</div><h2>Fresh from the catalogue.</h2></div><Link className="btn alt" href="/catalogue?new=true">See new arrivals</Link></div>
       {products.length ? <div className="grid">{products.map(product => <ProductCard product={product} key={product.id} />)}</div> : <div className="empty">The live catalogue is ready for products.</div>}
     </section>
 
-    <section className="section feature-band">
-      <div className="shell" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:40, alignItems:"center" }}>
+    <section id="company" className="section feature-band">
+      <div className="shell company-grid">
         <div><div className="eyebrow">Since 1984</div><h2 style={{ margin:"8px 0 18px", fontSize:"clamp(2.4rem,5vw,4.2rem)", lineHeight:1 }}>Built for considered business gifting.</h2></div>
         <div><p className="lead">India Forms Centre Private Limited brings together corporate gifting, awards, institutional stationery and personalised branding for organisations looking for a dependable catalogue partner.</p><Link className="btn" href="/contact">Start an enquiry <span aria-hidden="true">↗</span></Link></div>
       </div>

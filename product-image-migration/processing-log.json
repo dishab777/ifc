@@ -54,5 +54,21 @@
     "database_update_status": "Database updated",
     "website_verification_status": "Verified locally",
     "notes": "Studio cleanup used after deterministic extraction could not clean the strong source-page pattern without damaging the ring. Storage object and image relation verified; local product detail page returned 200 and rendered the stored image URL. Warning: existing product name is SBI while supplied KC-03 artwork displays TITAN; no product fields were changed."
+  },
+  {
+    "product_code": "KC-05",
+    "original_image_filename": "codex-clipboard-cd0d61d2-e899-467d-9276-51b8b0935bb8.png",
+    "edited_image_filename": "KC-05.webp",
+    "local_folder_path": "public/product-images/keychains/KC-05.webp",
+    "supabase_bucket": "catalogue-images",
+    "supabase_storage_path": null,
+    "product_database_record_id": null,
+    "status": "Requires attention",
+    "upload_status": "Not uploaded",
+    "database_update_status": "Blocked: KC-05 product record not found",
+    "website_verification_status": "Not applicable",
+    "notes": "Edited asset retained locally. No Storage upload or database mutation was performed because no matching product record exists."
   }
+,
+  {"product_code":"KC-06","original_image_filename":"codex-clipboard-f59e4350-038c-4beb-bc08-e09ecadfd8b6.png","edited_image_filename":"KC-06.webp","local_folder_path":"public/product-images/keychains/KC-06.webp","supabase_bucket":"catalogue-images","supabase_storage_path":"keychains/KC-06.webp","product_database_record_id":"a91f64ab-e056-448b-a9d3-030f78f5715e","status":"Website verified","upload_status":"Uploaded to Supabase","database_update_status":"Database updated","website_verification_status":"Verified live","notes":"Live catalogue renders KC-06 image URL."}
 ]
