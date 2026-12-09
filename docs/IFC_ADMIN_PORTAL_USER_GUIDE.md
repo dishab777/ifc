@@ -35,7 +35,7 @@ Use the product table search and collection filter to find an existing item. Sel
 
 ### Images
 
-Image upload/replacement UI is not yet implemented. The existing `catalogue-images` storage bucket should be used only through a protected server route that validates image type, size, and the administrator role. Do not upload assets through a public browser key until that route has been added.
+In the product editor, choose a JPEG, PNG, or WebP file no larger than 8 MB. A preview appears before saving. Saving uploads the source image privately to `catalogue-originals`, writes a public copy to `catalogue-images`, and links that copy to the saved product. The upload route checks the logged-in administrator role on the server. Existing images are preserved; this first stage adds a new image rather than replacing one. Image replacement/reordering/removal controls remain pending.
 
 ## Collection workflow
 
