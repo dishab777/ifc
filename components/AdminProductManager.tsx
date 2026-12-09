@@ -1,0 +1,29 @@
+"use client";
+import { useMemo, useState } from "react";
+import { supabaseBrowser } from "@/lib/supabase";
+
+type Category={id:string;name:string}; type Product={id:string;product_code:string;product_name:string;corporate_price:number;mrp:number|null;category_id:string|null;is_published:boolean;show_price:boolean;is_archived:boolean;ready_stock:boolean;updated_at:string;categories?:{name:string}|null};
+const blank={product_code:"",product_name:"",corporate_price:0,mrp:null,category_id:"",description:"",short_description:"",moq:1,ready_stock:false,stock_quantity:0,colours:[],branding_options:[],is_published:true,show_price:true,is_new_arrival:false,is_featured:false,display_order:0};
+
+export function AdminProductManager({ initialProducts, categories }:{initialProducts:Product[];categories:Category[]}) {
+  const [products,setProducts]=useState(initialProducts),[query,setQuery]=useState(""),[category,setCategory]=useState(""),[form,setForm]=useState<any>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState("");
+  const visible=useMemo(()=>products.filter(p=>(!query||`${p.product_name} ${p.product_code}`.toLowerCase().includes(query.toLowerCase()))&&(!category||p.category_id===category)),[products,query,category]);
+  async function request(path:string,method:string,body?:unknown){const {data:{session}}=await supabaseBrowser().auth.getSession();const response=await fetch(path,{method,headers:{"content-type":"application/json",authorization:`Bearer ${session?.access_token||""}`},body:body?JSON.stringify(body):undefined});const json=await response.json();if(!response.ok)throw new Error(json.error?.formErrors?.[0]||json.error||"Update failed");return json;}
+  async function save(){setBusy(true);setNotice("");try{const payload={...form,category_id:form.category_id||null,corporate_price:Number(form.corporate_price),mrp:form.mrp===""||form.mrp===null?null:Number(form.mrp)};const saved=await request("/api/admin/products",form.id?"PATCH":"POST",form.id?{...payload,id:form.id}:payload);setProducts(old=>form.id?old.map(p=>p.id===saved.id?{...p,...saved}:p):[saved,...old]);setForm(null);setNotice("Product saved. Public catalogue cache has been refreshed.");}catch(e){setNotice(e instanceof Error?e.message:"Could not save product");}finally{setBusy(false)}}
+  async function toggle(product:Product,key:"is_published"|"show_price"){try{const saved=await request("/api/admin/products","PATCH",{id:product.id,[key]:!product[key]});setProducts(old=>old.map(p=>p.id===product.id?{...p,...saved}:p));}catch(e){setNotice(e instanceof Error?e.message:"Could not update product")}}
+  return <>
+    <div className="admin-actions"><input className="field" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search code or product name" /><select className="field" value={category} onChange={e=>setCategory(e.target.value)}><option value="">All categories</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select><button className="btn" onClick={()=>setForm(blank)}>Add product</button></div>
+    {notice&&<p className="admin-notice">{notice}</p>}
+    <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Public visibility</th><th>Updated</th><th /></tr></thead><tbody>{visible.map(product=><tr key={product.id}><td><strong>{product.product_name}</strong><br/><span className="meta">{product.product_code}</span></td><td>{product.categories?.name||"Uncategorised"}</td><td>{product.show_price?`₹${Number(product.corporate_price).toLocaleString("en-IN")}`:"Hidden"}</td><td><label className="admin-switch"><input type="checkbox" checked={product.is_published} onChange={()=>toggle(product,"is_published")}/><span>Published</span></label><label className="admin-switch"><input type="checkbox" checked={product.show_price} onChange={()=>toggle(product,"show_price")}/><span>Price shown</span></label></td><td>{new Date(product.updated_at).toLocaleDateString("en-IN")}</td><td><button className="btn small alt" onClick={()=>setForm({...blank,...product,category_id:product.category_id||""})}>Edit</button></td></tr>)}</tbody></table></div>
+    {form && <div className="admin-modal" role="dialog" aria-modal="true" aria-label="Product editor"><div className="admin-modal-card">
+      <div className="admin-heading"><h2>{form.id ? "Edit product" : "Add product"}</h2><button className="btn small alt" onClick={() => setForm(null)}>Cancel</button></div>
+      <div className="admin-form">
+        {[['product_name','Product name'],['product_code','Product code'],['corporate_price','Standard price'],['mrp','MRP (optional)'],['moq','MOQ']].map(([key,label]) => <label key={key}>{label}<input className="field" type={key.includes("price") || key === "mrp" || key === "moq" ? "number" : "text"} value={form[key] ?? ""} onChange={event => setForm({...form,[key]:event.target.value})} /></label>)}
+        <label>Category<select className="field" value={form.category_id || ""} onChange={event => setForm({...form,category_id:event.target.value})}><option value="">Uncategorised</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+        <label className="admin-form-wide">Description<textarea className="field" value={form.description || ""} onChange={event => setForm({...form,description:event.target.value})} /></label>
+        <label className="admin-switch"><input type="checkbox" checked={!!form.is_published} onChange={event => setForm({...form,is_published:event.target.checked})} /><span>Publish on catalogue</span></label>
+        <label className="admin-switch"><input type="checkbox" checked={!!form.show_price} onChange={event => setForm({...form,show_price:event.target.checked})} /><span>Show price publicly</span></label>
+      </div><button className="btn" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save product"}</button>
+    </div></div>}
+  </>;
+}

@@ -1,0 +1,10 @@
+import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { adminFromRequest, writeAudit } from "@/lib/admin";
+import { supabaseAdmin } from "@/lib/supabase";
+
+const schema=z.object({name:z.string().trim().min(2).max(120),slug:z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),short_description:z.string().max(400).nullable().optional(),description:z.string().max(5000).nullable().optional(),display_order:z.coerce.number().int().min(0).default(0),is_featured:z.coerce.boolean().default(false),is_published:z.coerce.boolean().default(true)});
+function refresh(){revalidatePath("/");revalidatePath("/catalogue");}
+export async function POST(request:NextRequest){const admin=await adminFromRequest(request);if(!admin)return NextResponse.json({error:"Forbidden"},{status:403});const parsed=schema.safeParse(await request.json());if(!parsed.success)return NextResponse.json({error:parsed.error.flatten()},{status:422});const {data,error}=await supabaseAdmin().from("categories").insert(parsed.data).select().single();if(error)return NextResponse.json({error:error.message},{status:400});await writeAudit(admin.user.id,"category.created","category",data.id,undefined,data);refresh();return NextResponse.json(data,{status:201});}
+export async function PATCH(request:NextRequest){const admin=await adminFromRequest(request);if(!admin)return NextResponse.json({error:"Forbidden"},{status:403});const body=await request.json(),id=String(body.id||"");const parsed=schema.partial().safeParse(body);if(!id||!parsed.success)return NextResponse.json({error:"Invalid category"},{status:422});const {data:before}=await supabaseAdmin().from("categories").select("*").eq("id",id).maybeSingle();const {data,error}=await supabaseAdmin().from("categories").update(parsed.data).eq("id",id).select().single();if(error)return NextResponse.json({error:error.message},{status:400});await writeAudit(admin.user.id,"category.updated","category",id,before,data);refresh();return NextResponse.json(data);}
