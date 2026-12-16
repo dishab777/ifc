@@ -1,0 +1,40 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const links = [
+  { href: "/admin", label: "Dashboard", exact: true },
+  { href: "/admin/products", label: "Products" },
+  { href: "/admin/pricing", label: "Pricing" },
+  { href: "/admin/categories", label: "Categories & collections" },
+  { href: "/admin/departments", label: "Departments" },
+  { href: "/admin/taxonomy", label: "Taxonomy" },
+  { href: "/admin/import", label: "PDF imports" },
+];
+
+export function AdminSidebar() {
+  const pathname = usePathname();
+
+  return (
+    <aside className="aside" aria-label="Admin navigation">
+      <div className="aside-logo">
+        <img src="/ifc-pvt-ltd-logo.jpg" alt="India Forms Centre" />
+        <strong>IFC Admin</strong>
+      </div>
+      <nav>
+        <span className="admin-nav-group">Overview</span>
+        {links.slice(0, 1).map((link) => <AdminLink key={link.href} {...link} pathname={pathname} />)}
+        <span className="admin-nav-group">Catalogue</span>
+        {links.slice(1).map((link) => <AdminLink key={link.href} {...link} pathname={pathname} />)}
+        <span className="admin-nav-group">Website</span>
+        <Link href="/catalogue" className="admin-nav-public">View catalogue ↗</Link>
+      </nav>
+    </aside>
+  );
+}
+
+function AdminLink({ href, label, exact = false, pathname }: { href: string; label: string; exact?: boolean; pathname: string }) {
+  const active = exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+  return <Link href={href} className={active ? "active" : undefined} aria-current={active ? "page" : undefined}>{label}</Link>;
+}

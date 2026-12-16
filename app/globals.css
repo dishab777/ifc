@@ -233,7 +233,10 @@ h1, h2, .display { font-family: "Playfair Display", Georgia, serif; }
 .aside-logo { display:flex; align-items:center; gap:10px; margin-bottom:28px; }
 .aside-logo img { width:48px; height:48px; border-radius:50%; background:#fff; }
 .aside nav a { display:block; margin:6px 0; padding:10px 12px; border-radius:9px; color:#cbd5e8; font-size:.82rem; }
-.aside nav a:first-child { background:rgba(255,255,255,.10); color:#fff; }
+.aside nav a.active { background:rgba(255,255,255,.14); color:#fff; box-shadow:inset 3px 0 0 var(--gold); }
+.admin-nav-group { display:block; margin:20px 12px 7px; color:#aebedc; font-size:.67rem; font-weight:800; letter-spacing:.11em; text-transform:uppercase; }
+.admin-nav-group:first-child { margin-top:0; }
+.admin-nav-public { margin-top:3px; }
 .panel { padding:36px; }
 .admin-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
 .admin-heading h1 { margin:5px 0 0; font-size:2.4rem; }
@@ -352,7 +355,11 @@ h1, h2, .display { font-family: "Playfair Display", Georgia, serif; }
   .contact-layout { grid-template-columns:1fr; }
   .company-grid { grid-template-columns:1fr; gap:0; }
   .admin { grid-template-columns:1fr; }
-  .aside { display:none; }
+  .aside { position:static; height:auto; padding:16px; }
+  .aside-logo { margin-bottom:10px; }
+  .aside nav { display:flex; gap:5px; overflow-x:auto; padding-bottom:3px; }
+  .aside nav a { flex:0 0 auto; margin:0; }
+  .admin-nav-group { display:none; }
   .footer-grid { grid-template-columns:1.5fr 1fr 1fr; }
   .footer-grid > div:last-child { grid-column:2; }
 }
