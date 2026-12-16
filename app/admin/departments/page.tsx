@@ -1,0 +1,5 @@
+import Link from "next/link";
+import {requireAdmin} from "@/lib/auth";
+import {supabaseAdmin} from "@/lib/supabase";
+import {DepartmentManager} from "@/components/DepartmentManager";
+export default async function Departments(){await requireAdmin();const {data}=await supabaseAdmin().from("departments").select("id,name,slug,description,icon,display_order,is_published").eq("is_archived",false).order("display_order");return <main className="admin"><aside className="aside"><div className="aside-logo"><img src="/ifc-pvt-ltd-logo.jpg" alt=""/><strong>IFC Admin</strong></div><nav><Link href="/admin">Dashboard</Link><Link href="/admin/products">Products</Link><Link href="/admin/categories">Categories</Link><Link href="/admin/departments">Departments</Link><Link href="/admin/pricing">Pricing</Link><Link href="/catalogue">View catalogue</Link></nav></aside><section className="panel"><div className="eyebrow">Institutional hierarchy</div><h1>Departments</h1><DepartmentManager initial={data??[]}/></section></main>}
