@@ -43,7 +43,7 @@ Open **Admin → Collections**. Add a name, URL slug, description, public visibi
 
 ## Prices
 
-The current editor supports the existing standard catalogue price plus the public price toggle. The existing imported branding prices remain stored in product remarks and are shown only while price visibility is enabled by the secure public view. Dedicated branded-price fields and bulk price adjustments are not yet implemented; do not use spreadsheet edits that bypass review/audit requirements.
+Open **Admin → Pricing** to search products, select several rows, choose Show/Hide Price or an increase/decrease, review the selected codes and existing values, and confirm the browser prompt. Every completed adjustment creates audit-log entries and revalidates public catalogue pages. Standard catalogue price is supported today. The existing imported branding prices remain source-labelled in product remarks; dedicated normalized “with branding” and “without branding” editors remain pending and should not be altered through raw database edits.
 
 ## Website customisation, users and activity
 
