@@ -47,6 +47,8 @@ Open **Admin → Collections**. Add a name, URL slug, description, public visibi
 
 After migration 003, open **Admin → Taxonomy**. Choose **Attributes**, **User types / industries**, **Subcategories**, or **Brands**; then add or edit a record. Subcategories require a parent category. Use inactive status rather than deleting an item that may already be assigned to products. The first set of suggested values (such as Tech, Utility, Pharma and School) is not pre-seeded automatically, so add only values that match IFC’s approved classification system.
 
+In **Admin → Products**, the editor now loads these values from the database. Pick a department, category and brand; subcategories narrow to the selected category; and attributes/user types permit multiple selections. Save the product to persist the classifications. Existing products can remain unclassified.
+
 ## Prices
 
 Open **Admin → Pricing** to search products, select several rows, choose Show/Hide Price or an increase/decrease, review the selected codes and existing values, and confirm the browser prompt. Every completed adjustment creates audit-log entries and revalidates public catalogue pages. Standard catalogue price is supported today. The existing imported branding prices remain source-labelled in product remarks; dedicated normalized “with branding” and “without branding” editors remain pending and should not be altered through raw database edits.

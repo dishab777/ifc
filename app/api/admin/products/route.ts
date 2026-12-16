@@ -5,6 +5,8 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { productSchema } from "@/lib/validation";
 
 function refreshPublicPages() { revalidatePath("/"); revalidatePath("/catalogue"); }
+async function syncTaxonomy(productId:string, input:any){const db:any=supabaseAdmin();if(input.subcategory_ids!==undefined){await db.from("product_subcategories").delete().eq("product_id",productId);if(input.subcategory_ids.length)await db.from("product_subcategories").insert(input.subcategory_ids.map((subcategory_id:string)=>({product_id:productId,subcategory_id})));}if(input.attribute_ids!==undefined||input.user_type_ids!==undefined){await db.from("product_taxonomy_attributes").delete().eq("product_id",productId);const ids=[...(input.attribute_ids||[]),...(input.user_type_ids||[])];if(ids.length)await db.from("product_taxonomy_attributes").insert(ids.map((taxonomy_attribute_id:string)=>({product_id:productId,taxonomy_attribute_id})));}}
+function productFields(input:any){const {subcategory_ids,attribute_ids,user_type_ids,...fields}=input;return fields;}
 
 export async function GET(request: NextRequest) {
   if (!await adminFromRequest(request)) return NextResponse.json({ error:"Forbidden" }, { status:403 });
@@ -15,8 +17,9 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const admin = await adminFromRequest(request); if (!admin) return NextResponse.json({ error:"Forbidden" }, { status:403 });
   const parsed = productSchema.safeParse(await request.json()); if (!parsed.success) return NextResponse.json({ error:parsed.error.flatten() }, { status:422 });
-  const { data, error } = await supabaseAdmin().from("products").insert(parsed.data).select().single();
+  const { data, error } = await supabaseAdmin().from("products").insert(productFields(parsed.data)).select().single();
   if (error) return NextResponse.json({ error:error.message }, { status:400 });
+  await syncTaxonomy(data.id,parsed.data);
   await writeAudit(admin.user.id, "product.created", "product", data.id, undefined, data); refreshPublicPages();
   return NextResponse.json(data, { status:201 });
 }
@@ -26,8 +29,9 @@ export async function PATCH(request: NextRequest) {
   const body = await request.json(), id = String(body.id || ""); const parsed = productSchema.partial().safeParse(body);
   if (!id || !parsed.success) return NextResponse.json({ error:"Invalid product" }, { status:422 });
   const { data: before } = await supabaseAdmin().from("products").select("*").eq("id", id).maybeSingle();
-  const { data, error } = await supabaseAdmin().from("products").update(parsed.data).eq("id", id).select().single();
+  const { data, error } = await supabaseAdmin().from("products").update(productFields(parsed.data)).eq("id", id).select().single();
   if (error) return NextResponse.json({ error:error.message }, { status:400 });
+  await syncTaxonomy(id,parsed.data);
   await writeAudit(admin.user.id, "product.updated", "product", id, before, data); refreshPublicPages();
   return NextResponse.json(data);
 }
