@@ -1,0 +1,4 @@
+import {PDFParse} from "pdf-parse";
+export type ExtractedCandidate={product_code:string;source_page:number;raw_text:string;confidence:number;validation_errors:string[]};
+const codePattern=/(?:KC|PN|NB|ORG|CGS|CH|MS|DC|SP|LP)-\d{2,3}\b/g;
+export async function extractTextCandidates(data:Uint8Array):Promise<ExtractedCandidate[]>{const parser=new PDFParse({data});try{const result:any=await parser.getText();const pages=Array.isArray(result?.pages)?result.pages:[];const records:ExtractedCandidate[]=[];for(let index=0;index<pages.length;index++){const text=String(pages[index]?.text||"");for(const code of text.match(codePattern)||[])records.push({product_code:code,source_page:index+1,raw_text:text.slice(0,4000),confidence:.55,validation_errors:["Name, price and image require human review."]});}return [...new Map(records.map(row=>[`${row.source_page}:${row.product_code}`,row])).values()]}finally{await parser.destroy();}}
