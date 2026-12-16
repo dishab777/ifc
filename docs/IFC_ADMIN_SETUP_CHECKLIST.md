@@ -48,3 +48,7 @@ npm run build
 - Decide whether branded prices should migrate from their source remarks into a normalized price table.
 - Choose an email/Supabase SMTP provider before administrator invitations or password-recovery email is relied upon.
 - Approve any OCR/AI vendor and budget before enabling automatic PDF product extraction.
+
+## PDF import limitation
+
+The current `/admin/import` route supports PDFs up to 15 MB because it uses a normal server request. For 200 MB catalogues, configure Supabase Storage direct or resumable upload and an asynchronous worker. For product candidates, configure and approve a document text/OCR service; no OCR provider or API key is currently part of this project.

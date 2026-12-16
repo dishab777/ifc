@@ -49,6 +49,10 @@ After migration 003, open **Admin → Taxonomy**. Choose **Attributes**, **User 
 
 In **Admin → Products**, the editor now loads these values from the database. Pick a department, category and brand; subcategories narrow to the selected category; and attributes/user types permit multiple selections. Save the product to persist the classifications. Existing products can remain unclassified.
 
+## PDF catalogue imports
+
+Open **Admin → Import PDF**. Select a PDF under 15 MB, enter the title and optional edition, choose available catalogue defaults, then select **Store PDF for review**. The system validates the file, counts its pages, stores the original privately in `catalogue-originals`, and records an import job. It does **not** invent product candidates. Automated product text/image extraction and the approval screen require an OCR/text-extraction service to be configured first; this is intentionally marked `review_required`.
+
 ## Prices
 
 Open **Admin → Pricing** to search products, select several rows, choose Show/Hide Price or an increase/decrease, review the selected codes and existing values, and confirm the browser prompt. Every completed adjustment creates audit-log entries and revalidates public catalogue pages. Standard catalogue price is supported today. The existing imported branding prices remain source-labelled in product remarks; dedicated normalized “with branding” and “without branding” editors remain pending and should not be altered through raw database edits.
