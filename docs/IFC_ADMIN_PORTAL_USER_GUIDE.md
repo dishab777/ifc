@@ -43,6 +43,10 @@ In the product editor, choose a JPEG, PNG, or WebP file no larger than 8 MB. A p
 
 Open **Admin → Collections**. Add a name, URL slug, description, public visibility, homepage-feature flag and display order. Existing product assignment is managed from the product editor’s Category selector. A hidden collection is excluded from the secure public products view after migration.
 
+## Taxonomy workflow
+
+After migration 003, open **Admin → Taxonomy**. Choose **Attributes**, **User types / industries**, **Subcategories**, or **Brands**; then add or edit a record. Subcategories require a parent category. Use inactive status rather than deleting an item that may already be assigned to products. The first set of suggested values (such as Tech, Utility, Pharma and School) is not pre-seeded automatically, so add only values that match IFC’s approved classification system.
+
 ## Prices
 
 Open **Admin → Pricing** to search products, select several rows, choose Show/Hide Price or an increase/decrease, review the selected codes and existing values, and confirm the browser prompt. Every completed adjustment creates audit-log entries and revalidates public catalogue pages. Standard catalogue price is supported today. The existing imported branding prices remain source-labelled in product remarks; dedicated normalized “with branding” and “without branding” editors remain pending and should not be altered through raw database edits.

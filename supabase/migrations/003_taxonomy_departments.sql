@@ -7,6 +7,9 @@ create table if not exists departments (
 );
 alter table products add column if not exists department_id uuid references departments(id);
 alter table categories add column if not exists department_id uuid references departments(id);
+alter table brands add column if not exists description text;
+alter table brands add column if not exists is_active boolean not null default true;
+alter table brands add column if not exists display_order integer not null default 0;
 create table if not exists subcategories (
   id uuid primary key default gen_random_uuid(), category_id uuid not null references categories(id) on delete restrict,
   name text not null, slug text not null, description text, icon text, image_url text,
