@@ -33,6 +33,8 @@ The browser never receives the service-role key. Each admin write sends the logg
 
 Use the product table search and collection filter to find an existing item. Select **Edit** to change it. Product codes should normally remain stable because they are unique source identifiers.
 
+Use **Duplicate** to open a pre-filled unpublished draft with a new `-COPY` product code; change the code before saving. Use **Archive** to remove a product from public catalogue access without deleting its record. Archived rows can be restored, which republishes the product. In the editor, current image thumbnails include an explicit **Remove** action; removal deletes the image association and its public storage object only after confirmation.
+
 ### Images
 
 In the product editor, choose a JPEG, PNG, or WebP file no larger than 8 MB. A preview appears before saving. Saving uploads the source image privately to `catalogue-originals`, writes a public copy to `catalogue-images`, and links that copy to the saved product. The upload route checks the logged-in administrator role on the server. Existing images are preserved; this first stage adds a new image rather than replacing one. Image replacement/reordering/removal controls remain pending.
