@@ -1,36 +1,8 @@
-import { supabaseAdmin } from "./supabase"; import { publicFields, Query } from "./types";
-const safeSort: Record<string,string> = {"price-asc":"corporate_price.asc","price-desc":"corporate_price.desc","name-asc":"product_name.asc","name-desc":"product_name.desc","newest":"created_at.desc","code":"product_code.asc","ready":"ready_stock.desc,created_at.desc"};
-export async function listProducts(query:Query={}) { const s=supabaseAdmin(); const page=Math.max(1,query.page||1), limit=Math.min(60,Math.max(1,query.limit||24)); let r=s.from('public_products').select(publicFields,{count:'exact'}); if(query.q){const q=query.q.replace(/[,%()]/g,' '); r=r.or(`product_code.ilike.%${q}%,product_name.ilike.%${q}%,description.ilike.%${q}%,keywords.ilike.%${q}%`)} if(query.category)r=r.eq('category_slug',query.category); if(query.brand)r=r.eq('brand_name',query.brand); if(query.min!==undefined)r=r.gte('corporate_price',query.min); if(query.max!==undefined)r=r.lte('corporate_price',query.max); if(query.stock==='ready')r=r.eq('ready_stock',true); if(query.stock==='out')r=r.eq('ready_stock',false); if(query.new)r=r.eq('is_new_arrival',true); const [field,dir]=(safeSort[query.sort||'newest']||safeSort.newest).split('.'); r=r.order(field,{ascending:dir==='asc'}).range((page-1)*limit,page*limit-1); const {data,error,count}=await r; if(error)throw error;
-  const products=data||[]; const ids=products.map((product:any)=>product.id); const imagesByProduct=new Map<string,any[]>();
-  if(ids.length){const {data:images,error:imageError}=await s.from('product_images').select('product_id,url,alt_text,sort_order').in('product_id',ids).order('sort_order');if(imageError)throw imageError;for(const image of images||[]){const list=imagesByProduct.get(image.product_id)||[];list.push({url:image.url,alt_text:image.alt_text,sort_order:image.sort_order});imagesByProduct.set(image.product_id,list)}}
-  return {products:products.map((p:any)=>({...p,category:p.category_name?{name:p.category_name,slug:p.category_slug}:null,brand:p.brand_name?{name:p.brand_name}:null,product_images:imagesByProduct.get(p.id)||[]})),total:count||0,page,limit}; }
-export async function listCategories(){const {data,error}=await supabaseAdmin().from('public_products').select('category_name,category_slug').not('category_slug','is',null).limit(500);if(error)throw error;const unique=new Map<string,{name:string;slug:string}>();for(const item of data||[]){if(item.category_name&&item.category_slug)unique.set(item.category_slug,{name:item.category_name,slug:item.category_slug})}return [...unique.values()].sort((a,b)=>a.name.localeCompare(b.name));}
-export async function listCollectionImages(categorySlugs:string[]){
-  if(!categorySlugs.length)return {} as Record<string,{url:string;alt_text:string|null}[]>;
-  const client=supabaseAdmin();
-  const {data:products,error:productsError}=await client.from('public_products').select('id,product_code,category_slug').in('category_slug',categorySlugs).order('created_at',{ascending:false}).limit(500);
-  if(productsError)throw productsError;
-  const productRows=products||[];
-  const productIds=productRows.map((product:any)=>product.id);
-  const result:Record<string,{url:string;alt_text:string|null}[]>={};
-  for(const slug of categorySlugs)result[slug]=[];
-  if(!productIds.length)return result;
-  const {data:images,error:imageError}=await client.from('product_images').select('product_id,url,alt_text,sort_order').in('product_id',productIds).order('sort_order',{ascending:true});
-  if(imageError)throw imageError;
-  const productsById=new Map<string,{product_code:string;category_slug:string}>();
-  for(const product of productRows)productsById.set(product.id,{product_code:product.product_code,category_slug:product.category_slug});
-  const seen=new Map<string,Set<string>>();
-  for(const image of images||[]){
-    const product=productsById.get(image.product_id);
-    if(!product||!image.url||!(/^(https?:\/\/|\/)/i).test(image.url))continue;
-    const categoryImages=result[product.category_slug];
-    if(!categoryImages||categoryImages.length>=5)continue;
-    const categorySeen=seen.get(product.category_slug)||new Set<string>();
-    if(categorySeen.has(image.url))continue;
-    categorySeen.add(image.url);
-    seen.set(product.category_slug,categorySeen);
-    categoryImages.push({url:image.url,alt_text:image.alt_text||product.product_code});
-  }
-  return result;
-}
-export async function productByCode(code:string){const {products}=await listProducts({q:code,limit:10});const product=products.find((p:any)=>p.product_code===code);if(!product)return null;const {data:images}=await supabaseAdmin().from('product_images').select('url,alt_text,sort_order').eq('product_id',product.id).order('sort_order');return {...product,product_images:images||[]}}
+import {supabaseAdmin} from "./supabase";import {Query} from "./types";
+const sorters:any={"name-asc":["product_name",1],"name-desc":["product_name",-1],"price-asc":["_filterPrice",1],"price-desc":["_filterPrice",-1],"code":["product_code",1],"newest":["created_at",-1]};
+function source(remarks:any){try{return remarks?JSON.parse(remarks):{}}catch{return{}}}function filterPrice(p:any){const s=source(p.customer_remarks),v=[p.corporate_price,s.price,s.without_branding,s.with_branding].map(Number).filter(Number.isFinite);return v.length?Math.min(...v):null}
+function dto(p:any){const visible=p.show_price===true;return {id:p.id,product_code:p.product_code,product_name:p.product_name,description:p.description,moq:p.moq,ready_stock:p.ready_stock,colours:p.colours||[],material:p.material,branding_options:p.branding_options||[],branding_area:p.branding_area,dimensions:p.dimensions,is_new_arrival:p.is_new_arrival,is_featured:p.is_featured,created_at:p.created_at,show_price:visible,...(visible?{corporate_price:p.corporate_price,mrp:p.mrp,customer_remarks:p.customer_remarks}:{}),category:p.categories?{name:p.categories.name,slug:p.categories.slug}:null,brand:p.brands?{name:p.brands.name}:null};}
+export async function listProducts(query:Query={}){const s:any=supabaseAdmin(),{data,error}=await s.from("products").select("id,product_code,product_name,description,corporate_price,mrp,customer_remarks,show_price,moq,ready_stock,colours,material,branding_options,branding_area,dimensions,is_new_arrival,is_featured,created_at,categories(name,slug),brands(name)").eq("is_archived",false).eq("is_published",true).limit(1000);if(error)throw error;let rows=(data||[]).map((p:any)=>({...p,_filterPrice:filterPrice(p)}));if(query.q){const q=query.q.toLowerCase();rows=rows.filter((p:any)=>`${p.product_code} ${p.product_name} ${p.description||""}`.toLowerCase().includes(q))}if(query.category)rows=rows.filter((p:any)=>p.categories?.slug===query.category);if(query.brand)rows=rows.filter((p:any)=>p.brands?.name===query.brand);if(query.min!==undefined)rows=rows.filter((p:any)=>p._filterPrice!==null&&p._filterPrice>=query.min!);if(query.max!==undefined)rows=rows.filter((p:any)=>p._filterPrice!==null&&p._filterPrice<=query.max!);if(query.stock)rows=rows.filter((p:any)=>query.stock==="ready"?p.ready_stock:!p.ready_stock);if(query.new)rows=rows.filter((p:any)=>p.is_new_arrival);const [key,dir]=sorters[query.sort||"newest"]||sorters.newest;rows.sort((a:any,b:any)=>{const x=a[key]??"",y=b[key]??"";return(x>y?1:x<y?-1:0)*dir});const total=rows.length,page=Math.max(1,query.page||1),limit=Math.min(60,Math.max(1,query.limit||24)),slice=rows.slice((page-1)*limit,page*limit),ids=slice.map((p:any)=>p.id),{data:images}=ids.length?await s.from("product_images").select("product_id,url,alt_text,sort_order").in("product_id",ids).order("sort_order"):{data:[]};return{products:slice.map((p:any)=>({...dto(p),product_images:(images||[]).filter((i:any)=>i.product_id===p.id).map((i:any)=>({url:i.url,alt_text:i.alt_text,sort_order:i.sort_order}))})),total,page,limit};}
+export async function listCategories(){const {products}=await listProducts({limit:60});const m=new Map<string,any>();products.forEach((p:any)=>p.category&&m.set(p.category.slug,p.category));return[...m.values()].sort((a,b)=>a.name.localeCompare(b.name))}
+export async function listCollectionImages(categorySlugs:string[]){const{products}=await listProducts({limit:60});const r:any={};categorySlugs.forEach(s=>r[s]=[]);products.forEach((p:any)=>{const slug=p.category?.slug;if(slug&&r[slug]&&p.product_images?.[0]&&r[slug].length<5)r[slug].push(p.product_images[0])});return r}
+export async function productByCode(code:string){const{products}=await listProducts({q:code,limit:60});return products.find((p:any)=>p.product_code===code)||null}
