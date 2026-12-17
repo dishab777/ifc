@@ -24,6 +24,15 @@ where schemaname = 'public'
 
 Candidate files must be uploaded server-side to the existing private `catalogue-originals` bucket. Only the approval action may copy a reviewed asset to public `catalogue-images` and create its `product_images` record.
 
+## Public price visibility (migration 009)
+
+Run `009_hide_public_prices_by_default.sql` after migration 008. It changes only `products.show_price`: the default becomes `false` and existing `true` values become `false`. It does not alter stored prices, products, images, taxonomy, or inventory. Verify with:
+
+```sql
+select show_price, count(*) from products group by show_price;
+select count(*) filter (where corporate_price is not null) as prices_preserved from products;
+```
+
 ## Import workflow reporting (migration 008)
 
 Migration `008_import_workflow_reporting.sql` is additive. It stores explicit candidate workflow states, approval outcomes, actors, timestamps and errors, plus page-processing fields on imports. It does not modify existing products, images, prices or taxonomy records. Before applying, back up the project in Supabase Dashboard → Project Settings → Database → Backups. In SQL Editor, paste the complete migration file and select **Run**. Verify with:

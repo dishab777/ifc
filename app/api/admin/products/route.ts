@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const admin = await adminFromRequest(request); if (!admin) return NextResponse.json({ error:"Forbidden" }, { status:403 });
   const parsed = productSchema.safeParse(await request.json()); if (!parsed.success) return NextResponse.json({ error:parsed.error.flatten() }, { status:422 });
-  const { data, error } = await supabaseAdmin().from("products").insert(productFields(parsed.data)).select().single();
+  const { data, error } = await supabaseAdmin().from("products").insert({ ...productFields(parsed.data), show_price:false }).select().single();
   if (error) return NextResponse.json({ error:error.message }, { status:400 });
   await syncTaxonomy(data.id,parsed.data);
   await writeAudit(admin.user.id, "product.created", "product", data.id, undefined, data); refreshPublicPages();
