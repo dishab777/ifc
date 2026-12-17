@@ -238,6 +238,7 @@ h1, h2, .display { font-family: "Playfair Display", Georgia, serif; }
 .admin-nav-group:first-child { margin-top:0; }
 .admin-nav-public { margin-top:3px; }
 .candidate-card { margin:16px 0; padding:20px; border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.72); }
+.candidate-card.selected { outline:2px solid var(--gold); }
 .candidate-card header,.candidate-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
 .candidate-card header { justify-content:space-between; margin-bottom:16px; color:var(--muted); font-size:.85rem; }
 .candidate-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
