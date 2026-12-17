@@ -248,6 +248,8 @@ h1, h2, .display { font-family: "Playfair Display", Georgia, serif; }
 .candidate-taxonomy { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:16px 0; }
 .candidate-taxonomy b,.candidate-taxonomy p { grid-column:1/-1; }
 .candidate-taxonomy select { min-height:42px; border:1px solid var(--line); border-radius:9px; padding:8px; }
+.candidate-readiness { margin:16px 0; padding:12px; border-radius:10px; }
+.candidate-readiness.ready { background:#edf8ef; color:#175a31; }.candidate-readiness.blocked { background:#fff5e9; color:#774a11; }
 .panel { padding:36px; }
 .admin-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
 .admin-heading h1 { margin:5px 0 0; font-size:2.4rem; }
