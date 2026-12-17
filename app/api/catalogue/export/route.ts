@@ -14,6 +14,7 @@ type PdfProduct = {
   product_name: string;
   description?: string | null;
   corporate_price: number;
+  show_price?: boolean;
   mrp?: number | null;
   moq?: number;
   ready_stock?: boolean;
@@ -202,7 +203,7 @@ export async function POST(req: NextRequest) {
       const nameLines = wrapText(product.product_name, bold, nameSize, cardWidth - 20).slice(0, detailed ? 2 : 2);
       nameLines.forEach((line, index) => page.drawText(line, { x: x + 10, y: textY - 14 - index * (nameSize + 3), size: nameSize, font: bold, color: navy }));
 
-      const prices = sourcePrices(product.customer_remarks);
+      const prices = product.show_price ? sourcePrices(product.customer_remarks) : {};
       let priceY = textY - 14 - nameLines.length * (nameSize + 3) - 8;
       if (prices.without_branding !== undefined) {
         page.drawText(`Without branding  ${money(prices.without_branding)}`, { x: x + 10, y: priceY, size: compact ? 6.2 : 7.2, font: regular, color: muted });
@@ -214,7 +215,7 @@ export async function POST(req: NextRequest) {
       }
       if (prices.price !== undefined) {
         page.drawText(money(prices.price) || "", { x: x + 10, y: priceY, size: compact ? 7 : 9, font: bold, color: navy });
-      } else if (!prices.without_branding && !prices.with_branding) {
+      } else if (product.show_price && !prices.without_branding && !prices.with_branding) {
         page.drawText(`Catalogue price  ${money(product.corporate_price)}`, { x: x + 10, y: priceY, size: compact ? 6.5 : 8, font: bold, color: navy });
       }
 

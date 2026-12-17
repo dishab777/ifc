@@ -18,6 +18,7 @@ function formatted(value: number | string | null | undefined) {
 }
 
 export function PriceSummary({ product }: { product: Product }) {
+  if ((product as Product & { show_price?: boolean }).show_price !== true) return <small>Price on request</small>;
   const prices = sourcePrices(product.customer_remarks);
   const without = formatted(prices.without_branding);
   const withBranding = formatted(prices.with_branding);
