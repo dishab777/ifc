@@ -11,6 +11,7 @@ const links = [
   { href: "/admin/departments", label: "Departments" },
   { href: "/admin/taxonomy", label: "Taxonomy" },
   { href: "/admin/import", label: "PDF imports" },
+  { href: "/admin/import/reports", label: "Import reports" },
 ];
 
 export function AdminSidebar() {
