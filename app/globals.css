@@ -245,6 +245,9 @@ h1, h2, .display { font-family: "Playfair Display", Georgia, serif; }
 .candidate-card details { margin:16px 0; color:var(--muted); }
 .candidate-image { display:grid; gap:10px; margin:16px 0; }
 .candidate-image img { width:min(240px,100%); aspect-ratio:1; object-fit:contain; border:1px solid var(--line); border-radius:12px; background:#fff; }
+.candidate-taxonomy { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:16px 0; }
+.candidate-taxonomy b,.candidate-taxonomy p { grid-column:1/-1; }
+.candidate-taxonomy select { min-height:42px; border:1px solid var(--line); border-radius:9px; padding:8px; }
 .panel { padding:36px; }
 .admin-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
 .admin-heading h1 { margin:5px 0 0; font-size:2.4rem; }
