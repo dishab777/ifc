@@ -21,7 +21,7 @@ export async function listProducts(query: Query = {}) {
   if (query.new) rows=rows.filter((product:any)=>product.is_new_arrival);
   const [key,direction] = sorters[query.sort||"newest"] || sorters.newest;
   rows.sort((left:any,right:any)=>((left[key]??"")>(right[key]??"")?1:(left[key]??"")<(right[key]??"")?-1:0)*direction);
-  const total=rows.length,page=Math.max(1,query.page||1),limit=Math.min(60,Math.max(1,query.limit||24)),slice=rows.slice((page-1)*limit,page*limit),ids=slice.map((product:any)=>product.id);
+  const total=rows.length,page=Math.max(1,query.page||1),limit=Math.min(100,Math.max(1,query.limit||24)),slice=rows.slice((page-1)*limit,page*limit),ids=slice.map((product:any)=>product.id);
   const {data:images}=ids.length ? await db.from("product_images").select("product_id,url,alt_text,sort_order,is_primary").in("product_id",ids).order("is_primary",{ascending:false}).order("sort_order") : {data:[]};
   return { products:slice.map((product:any)=>({...dto(product),product_images:(images||[]).filter((image:any)=>image.product_id===product.id).map((image:any)=>({url:image.url,alt_text:image.alt_text,sort_order:image.sort_order,is_primary:image.is_primary}))})), total,page,limit };
 }
