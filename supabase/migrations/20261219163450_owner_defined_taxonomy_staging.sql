@@ -73,7 +73,7 @@ create table if not exists taxonomy_reconciliation_items (
   source_category_id uuid references categories(id) on delete set null,
   proposed_department_id uuid references departments(id) on delete set null,
   proposed_category_id uuid references categories(id) on delete set null,
-  status text not null default 'pending' check (status in ('pending','reviewed','unresolved')),
+  status text not null default 'pending' check (status in ('pending','in_progress','ready_for_approval','needs_clarification')),
   owner_confirmed boolean not null default false,
   notes text,
   updated_at timestamptz not null default now(),
@@ -89,6 +89,7 @@ on conflict (product_id) do nothing;
 
 create index if not exists reconciliation_status_idx on taxonomy_reconciliation_items(status, owner_confirmed);
 create index if not exists reconciliation_target_idx on taxonomy_reconciliation_items(proposed_department_id, proposed_category_id);
+create index if not exists reconciliation_updated_idx on taxonomy_reconciliation_items(updated_at desc);
 alter table taxonomy_reconciliation_items enable row level security;
 create policy "admin reconciliation items" on taxonomy_reconciliation_items for all
   using (exists(select 1 from admin_profiles where id = auth.uid() and role in ('owner','editor')))
