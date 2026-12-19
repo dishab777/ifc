@@ -12,6 +12,7 @@ const links = [
   { href: "/admin/taxonomy", label: "Taxonomy" },
   { href: "/admin/import", label: "PDF imports" },
   { href: "/admin/import/reports", label: "Import reports" },
+  { href: "/admin/enquiries", label: "Enquiries" },
   { href: "/admin/audit", label: "Audit log" },
   { href: "/admin/users", label: "Administrators" },
   { href: "/admin/settings", label: "Settings" },

@@ -1,0 +1,3 @@
+import { describe, expect, it } from "vitest";
+import { enquiryStatuses, validateEnquiryInput } from "../lib/enquiry";
+describe("enquiry validation",()=>{it("accepts a valid enquiry",()=>expect(validateEnquiryInput({name:"Asha Sen",mobile:"+919831202628",email:"asha@example.com",quantity:"25",message:"Please share options."})).toEqual({}));it("rejects invalid customer input",()=>{const errors=validateEnquiryInput({name:"",mobile:"abc",email:"bad",quantity:"0",message:""});expect(Object.keys(errors)).toEqual(expect.arrayContaining(["name","mobile","email","quantity","message"]));});it("defines only persisted enquiry statuses",()=>expect(enquiryStatuses).toEqual(["new","in_progress","responded","closed"]));});
