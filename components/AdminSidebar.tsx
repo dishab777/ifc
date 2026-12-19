@@ -10,6 +10,7 @@ const links = [
   { href: "/admin/pricing", label: "Pricing" },
   { href: "/admin/departments", label: "Primary categories" },
   { href: "/admin/categories", label: "Secondary categories" },
+  { href: "/admin/taxonomy-reconciliation", label: "Taxonomy reconciliation" },
   { href: "/admin/taxonomy", label: "Brands & attributes" },
   { href: "/admin/import", label: "PDF imports" },
   { href: "/admin/import/reports", label: "Import reports" },

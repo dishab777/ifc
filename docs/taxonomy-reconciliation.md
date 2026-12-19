@@ -1,5 +1,9 @@
 # Taxonomy reconciliation and owner approval
 
+> Superseded for customer-facing taxonomy by the owner-defined three-primary
+> taxonomy in migration `20261219163450_owner_defined_taxonomy_staging.sql`.
+> The six-primary proposal below is historical only and must not be applied.
+
 This is a read-only production-data review. It does **not** create primary
 categories, change category parents, or update any product.
 
