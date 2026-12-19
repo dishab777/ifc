@@ -48,7 +48,7 @@ async function drawCard(pdf: PDFDocument, page: PDFPage, product: Product, regul
   if (bytes) { try { const image = await pdf.embedJpg(bytes), scale = Math.min((imageBox.width - 8) / image.width, (imageBox.height - 8) / image.height); page.drawImage(image, { x: imageBox.x + (imageBox.width - image.width * scale) / 2, y: imageBox.y + (imageBox.height - image.height * scale) / 2, width: image.width * scale, height: image.height * scale }); } catch { /* Use the clean image area if an asset cannot be embedded. */ } }
   else page.drawText("IMAGE NOT AVAILABLE", { x: imageBox.x + 47, y: imageBox.y + 53, size: 6.5, font: bold, color: muted });
   wrap(product.product_name || product.product_code, bold, 9.4, cardWidth - 18).forEach((line, index) => page.drawText(line, { x: x + 9, y: y + 62 - index * 11, size: 9.4, font: bold, color: ink }));
-  const category = [product.category?.name, product.brand?.name].filter(Boolean).join(" • ") || "Institutional Supplies", pageRef = sourcePage(product);
+  const category = [product.primaryCategory?.name, product.category?.name, product.brand?.name].filter(Boolean).join(" • ") || "Institutional Supplies", pageRef = sourcePage(product);
   page.drawText(wrap(category, regular, 7.4, cardWidth - 18, 1)[0] || "", { x: x + 9, y: y + 28, size: 7.4, font: regular, color: muted });
   if (product.moq) page.drawText(`MOQ: ${product.moq} units`, { x: x + 9, y: y + 12, size: 7.5, font: bold, color: gold });
   if (pageRef) { const label = `Page ${pageRef}`; page.drawText(label, { x: x + cardWidth - 9 - regular.widthOfTextAtSize(label, 7.5), y: y + 12, size: 7.5, font: regular, color: ink }); }
@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
     try { rawQuery = JSON.parse(String(form.get("query") || "{}")); } catch { return NextResponse.json({ error: "The selected catalogue filters are invalid." }, { status: 422 }); }
     const query = cleanExportQuery(rawQuery), { products } = await listProducts({ ...query, page: 1, limit: Math.min(Number(process.env.MAX_PDF_PRODUCTS || 100), 100) });
     if (!products.length) return NextResponse.json({ error: "No public products match these filters." }, { status: 422 });
-    const visible = products as Product[], categoryName = query.category ? visible[0]?.category?.name || null : null, descriptor = exportDescriptor(query, categoryName), totalPages = productPageCount(visible.length);
+    const visible = products as Product[], categoryName = query.category ? visible[0]?.category?.name || null : query.primary ? visible[0]?.primaryCategory?.name || null : null, descriptor = exportDescriptor(query, categoryName), totalPages = productPageCount(visible.length);
     const subtitle = [descriptor.detail || (categoryName || "All Products"), `${visible.length} Products`, "India Forms Centre"].filter(Boolean).join(" • ");
     const { data: settings } = await supabaseAdmin().from("company_settings").select("contact_details").eq("id", true).maybeSingle();
     const details = settings?.contact_details && typeof settings.contact_details === "object" ? settings.contact_details as Record<string, unknown> : {};

@@ -9,8 +9,8 @@ export function productUpdateChanges(candidate: any, product: any): FieldChange[
     ["Description", product.description, candidate.description],
     ["MOQ", product.moq, candidate.moq],
     ["Corporate price", product.corporate_price, candidate.standard_price],
-    ["Department", product.department_id, candidate.department_id],
-    ["Category", product.category_id, candidate.category_id],
+    ["Primary category", product.department_id, candidate.department_id],
+    ["Secondary category", product.category_id, candidate.category_id],
     ["Brand", product.brand_id, candidate.brand_id],
   ];
   return fields.map(([field, before, after]) => ({

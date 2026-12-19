@@ -11,14 +11,14 @@ export default async function Detail({ params }: { params: Promise<{ code: strin
   if (!product) return notFound();
   const prices = sourcePrices(product.customer_remarks);
   const specifications = [
-    ["Category", product.category?.name], ["Brand", product.brand?.name], ["Colours", product.colours?.filter(Boolean).join(", ")],
+    ["Primary category", product.primaryCategory?.name], ["Secondary category", product.category?.name], ["Brand", product.brand?.name], ["Colours", product.colours?.filter(Boolean).join(", ")],
     ["Material", product.material], ["Dimensions", product.dimensions], ["Branding", product.branding_options?.filter(Boolean).join(", ")],
     ["MOQ", product.moq ? String(product.moq) : undefined], ["Availability", product.ready_stock ? "Ready stock" : "Made to order"],
   ].filter((entry): entry is [string, string] => Boolean(entry[1]));
   const interest = `${product.product_name} (${product.product_code})`;
 
   return <><Nav /><main className="shell section">
-    <div className="meta"><Link href="/catalogue">Catalogue</Link> / {product.category?.name || "Product"} / {product.product_code}</div>
+    <div className="meta"><Link href="/catalogue">Catalogue</Link> / {product.primaryCategory?.name || product.category?.name || "Product"} / {product.category?.name && product.primaryCategory ? `${product.category.name} / ` : ""}{product.product_code}</div>
     <div className="detail-grid">
       <div className="image detail-image reveal-card">{product.product_images?.[0] ? <img src={product.product_images[0].url} alt={product.product_images[0].alt_text || product.product_name} /> : "Image not available"}</div>
       <div className="reveal-card" style={{ animationDelay:"80ms" }}>

@@ -32,7 +32,7 @@ export function PriceSummary({ product }: { product: Product }) {
 }
 
 export function ProductCard({ product, selectable = false }: { product: Product; selectable?: boolean }) {
-  const image = [...(product.product_images || [])].sort((a, b) => a.sort_order - b.sort_order)[0];
+  const image = [...(product.product_images || [])].sort((a, b) => Number(!!b.is_primary) - Number(!!a.is_primary) || a.sort_order - b.sort_order)[0];
   return <article className="card product-card reveal-card">
     <div className="product-image">
       {image ? <img src={image.url} alt={image.alt_text || product.product_name} loading="lazy" /> : <span className="image-placeholder">Image not available</span>}
@@ -40,7 +40,7 @@ export function ProductCard({ product, selectable = false }: { product: Product;
     </div>
     <div className="cardbody">
       {selectable && <label className="select-product"><input aria-label={`Select ${product.product_name}`} type="checkbox" data-code={product.product_code} /> Select for PDF</label>}
-      <div className="meta">{product.product_code} · {product.category?.name || "Catalogue"}</div>
+      <div className="meta">{product.product_code} · {[product.primaryCategory?.name, product.category?.name].filter(Boolean).join(" · ") || "Catalogue"}</div>
       <Link href={`/catalogue/${encodeURIComponent(product.product_code)}`}><h3>{product.product_name}</h3></Link>
       {product.description && <p className="product-description">{product.description}</p>}
       <div className="product-bottom"><div><PriceSummary product={product} /><small>MOQ {product.moq || "on request"}</small></div></div>

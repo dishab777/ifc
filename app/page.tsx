@@ -29,7 +29,7 @@ export default async function Home() {
   try {
     collectionImages = await listCollectionImages(categories.map(category => category.slug));
   } catch (error) {
-    console.error("Unable to load homepage collection images.", error);
+    console.error("Unable to load homepage category images.", error);
   }
   return <><Nav /><main>
     <section id="home" className="hero">
@@ -45,10 +45,10 @@ export default async function Home() {
     </section>
 
     <section id="collections" className="section shell">
-      <Reveal className="collection-heading"><div><div className="eyebrow">Explore collections</div><h2>Designed for every brand moment.</h2></div><Link className="meta" href="/catalogue" style={{ color:"var(--primary)" }}>View all products →</Link></Reveal>
-      {categories.length ? <div className="collection-grid">{categories.slice(0, 6).map((category, index) => <Reveal key={category.slug} as="div" delay={index * 90} className="collection-reveal"><Link className="collection-card" href={`/catalogue?category=${encodeURIComponent(category.slug)}`} aria-label={`Explore ${category.name} collection`}>
-        <div className="collection-art"><CollectionSlideshow images={collectionImages[category.slug] || []} /></div><div className="collection-copy"><div className="meta">Collection 0{index+1}</div><h3>{category.name}</h3><p>{collectionDescriptions[category.slug] || "Explore verified products and current catalogue details."}</p></div>
-      </Link></Reveal>)}</div> : <div className="empty">Collections will appear from the live product catalogue.</div>}
+      <Reveal className="collection-heading"><div><div className="eyebrow">Explore categories</div><h2>Designed for every brand moment.</h2></div><Link className="meta" href="/catalogue" style={{ color:"var(--primary)" }}>View all products →</Link></Reveal>
+      {categories.length ? <div className="collection-grid">{categories.slice(0, 6).map((category, index) => <Reveal key={category.slug} as="div" delay={index * 90} className="collection-reveal"><Link className="collection-card" href={`/catalogue?category=${encodeURIComponent(category.slug)}`} aria-label={`Explore ${category.name} category`}>
+        <div className="collection-art"><CollectionSlideshow images={collectionImages[category.slug] || []} /></div><div className="collection-copy"><div className="meta">Category 0{index+1}</div><h3>{category.name}</h3><p>{collectionDescriptions[category.slug] || "Explore verified products and current catalogue details."}</p></div>
+      </Link></Reveal>)}</div> : <div className="empty">Categories will appear from the live product catalogue.</div>}
     </section>
 
     <section id="services" className="section feature-band">
