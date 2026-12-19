@@ -36,7 +36,7 @@ export default async function Catalogue({ searchParams }: { searchParams: Promis
       {categories.length > 0 && <nav className="category-pills" aria-label="Browse categories"><Link className="category-pill" href="/catalogue">All products</Link>{categories.map(category => <Link className="category-pill" key={category.slug} href={`/catalogue?category=${encodeURIComponent(category.slug)}`}>{category.name}</Link>)}</nav>}
       <p className="meta">{result.total} products · PDF exports include at most {process.env.MAX_PDF_PRODUCTS || 100} products</p>
       <CatalogueExport query={Object.fromEntries(activeQuery)} />
-      {result.products.length ? <div className="grid" style={{ marginTop:20 }}>{result.products.map((product:any) => <ProductCard product={product} selectable key={product.id} />)}</div> : <div className="empty">No products match these filters yet. Try broadening your search.</div>}
+      {result.products.length ? <div className="grid" style={{ marginTop:20 }}>{result.products.map((product:any) => <ProductCard product={product} key={product.id} />)}</div> : <div className="empty">No products match these filters yet. Try broadening your search.</div>}
       {result.total > result.limit && <nav className="category-pills" aria-label="Pagination" style={{ justifyContent:"center" }}>
         {Array.from({ length: Math.ceil(result.total / result.limit) }, (_, index) => index + 1).slice(0, 12).map(number => <Link className="category-pill" key={number} href={`/catalogue?${new URLSearchParams({...Object.fromEntries(activeQuery), page:String(number)}).toString()}`}>{number}</Link>)}
       </nav>}
