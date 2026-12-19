@@ -10,7 +10,7 @@ function productFields(input:any){const {subcategory_ids,attribute_ids,user_type
 
 export async function GET(request: NextRequest) {
   if (!await adminFromRequest(request)) return NextResponse.json({ error:"Forbidden" }, { status:403 });
-  const { data, error } = await supabaseAdmin().from("products").select("id,product_code,product_name,corporate_price,mrp,category_id,is_published,show_price,is_archived,ready_stock,updated_at,product_images(url,alt_text,sort_order),categories(name)").order("updated_at", { ascending:false }).limit(200);
+  const { data, error } = await supabaseAdmin().from("products").select("id,product_code,product_name,corporate_price,mrp,category_id,is_published,show_price,is_archived,ready_stock,stock_quantity,inventory_status,low_stock_threshold,updated_at,product_images(id,url,alt_text,sort_order,is_primary),categories(name)").order("updated_at", { ascending:false }).limit(200);
   return error ? NextResponse.json({ error:error.message }, { status:400 }) : NextResponse.json(data);
 }
 
