@@ -61,8 +61,14 @@ async function drawCard(pdf: PDFDocument, page: PDFPage, product: Product, image
 
 export async function POST(request: NextRequest) {
   try {
-    const form = await request.formData(); let rawQuery: unknown = {};
-    try { rawQuery = JSON.parse(String(form.get("query") || "{}")); } catch { return NextResponse.json({ error: "The selected catalogue filters are invalid." }, { status: 422 }); }
+    let rawQuery: unknown = {};
+    try {
+      if (request.headers.get("content-type")?.toLowerCase().includes("application/json")) rawQuery = await request.json();
+      else {
+        const form = await request.formData();
+        rawQuery = JSON.parse(String(form.get("query") || "{}"));
+      }
+    } catch { return NextResponse.json({ error: "The selected catalogue filters are invalid." }, { status: 422 }); }
     const query = cleanExportQuery(rawQuery), { products } = await listProducts({ ...query, page: 1, limit: Math.min(Number(process.env.MAX_PDF_PRODUCTS || 100), 100) });
     if (!products.length) return NextResponse.json({ error: "No public products match these filters." }, { status: 422 });
     const visible = products as Product[], categoryName = query.category ? visible[0]?.category?.name || null : query.primary ? visible[0]?.primaryCategory?.name || null : null, descriptor = exportDescriptor(query, categoryName), totalPages = productPageCount(visible.length);
