@@ -1,0 +1,5 @@
+import { AdminSidebar } from "@/components/AdminSidebar";
+import { AdminUsersManager } from "@/components/AdminUsersManager";
+import { requireOwner } from "@/lib/auth";
+import { supabaseAdmin } from "@/lib/supabase";
+export default async function Users(){await requireOwner();const db:any=supabaseAdmin();const [{data:profiles},{data:auth}]=await Promise.all([db.from("admin_profiles").select("id,role,created_at").order("created_at"),db.auth.admin.listUsers({page:1,perPage:1000})]);const map=new Map((auth?.users||[]).map((user:any)=>[user.id,user]));const initial=(profiles||[]).map((profile:any)=>{const user:any=map.get(profile.id);return {...profile,email:user?.email||null,last_sign_in_at:user?.last_sign_in_at||null}});return <main className="admin"><AdminSidebar/><section className="panel"><div className="eyebrow">Owner-only access control</div><h1>Administrators</h1><p className="lead">Existing accounts only. Provisioning and account activation are intentionally not available here.</p><AdminUsersManager initial={initial}/></section></main>}

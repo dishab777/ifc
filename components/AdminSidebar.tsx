@@ -13,6 +13,9 @@ const links = [
   { href: "/admin/import", label: "PDF imports" },
   { href: "/admin/import/reports", label: "Import reports" },
   { href: "/admin/audit", label: "Audit log" },
+  { href: "/admin/users", label: "Administrators" },
+  { href: "/admin/settings", label: "Settings" },
+  { href: "/admin/system-health", label: "System health" },
 ];
 
 export function AdminSidebar() {
