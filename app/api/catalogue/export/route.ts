@@ -25,13 +25,14 @@ function metadata(product: Product) { try { return product.customer_remarks ? JS
 function sourcePage(product: Product) { const value = metadata(product).source_catalogue_page ?? metadata(product).source_page; return typeof value === "number" || typeof value === "string" ? String(value) : null; }
 
 async function imageBytes(url: string) {
-  try { const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 2500); const absolute = url.startsWith("/") ? `${process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"}${url}` : url, response = await fetch(absolute, { signal: controller.signal }); clearTimeout(timer); if (!response.ok) return null; return await sharp(new Uint8Array(await response.arrayBuffer())).jpeg({ quality: 86 }).toBuffer(); } catch { return null; }
+  try { const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 1800); const absolute = url.startsWith("/") ? `${process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"}${url}` : url, response = await fetch(absolute, { signal: controller.signal }); clearTimeout(timer); if (!response.ok) return null; return await sharp(new Uint8Array(await response.arrayBuffer())).jpeg({ quality: 86 }).toBuffer(); } catch { return null; }
 }
 
 async function productImageBytes(products: Product[]) {
   const result = new Map<string, Buffer | null>(), queue = [...products];
   async function worker() { for (;;) { const product = queue.shift(); if (!product) return; const primary=[...(product.product_images||[])].sort((a,b)=>Number(!!b.is_primary)-Number(!!a.is_primary)||a.sort_order-b.sort_order)[0]; result.set(product.id,primary?.url ? await imageBytes(primary.url) : null); } }
-  await Promise.all(Array.from({length:Math.min(6,products.length)},worker)); return result;
+  // Keep the PDF responsive when a storage object is unavailable; the card has a deliberate fallback.
+  await Promise.all(Array.from({length:Math.min(12,products.length)},worker)); return result;
 }
 
 function drawHeader(page: PDFPage, regular: PDFFont, bold: PDFFont, title: string, subtitle: string, pageNo: number, total: number, contact: string) {
