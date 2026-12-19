@@ -6,6 +6,7 @@ import { supabaseAdmin } from "@/lib/supabase";
 
 const allowed = new Set(["image/jpeg", "image/png", "image/webp"]);
 const maxBytes = 8 * 1024 * 1024;
+function validImage(bytes:Buffer,type:string){return type==="image/jpeg"?bytes[0]===0xff&&bytes[1]===0xd8:type==="image/png"?bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])):type==="image/webp"?bytes.subarray(0,4).toString()==="RIFF"&&bytes.subarray(8,12).toString()==="WEBP":false;}
 function refresh(code:string){revalidatePath("/");revalidatePath("/catalogue");revalidatePath(`/catalogue/${encodeURIComponent(code)}`);}
 
 export async function POST(request:NextRequest,{params}:{params:Promise<{id:string}>}){
@@ -13,7 +14,7 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{id:stri
   const {id}=await params;const form=await request.formData();const image=form.get("image");
   if(!(image instanceof File)||!allowed.has(image.type)||image.size>maxBytes)return NextResponse.json({error:"Choose a JPEG, PNG, or WebP image smaller than 8 MB."},{status:422});
   const {data:product}=await supabaseAdmin().from("products").select("id,product_code").eq("id",id).maybeSingle();if(!product)return NextResponse.json({error:"Product not found"},{status:404});
-  const extension=image.type==="image/png"?"png":image.type==="image/webp"?"webp":"jpg",key=`products/${id}/${randomUUID()}.${extension}`,originalKey=`products/${id}/${randomUUID()}.${extension}`,body=Buffer.from(await image.arrayBuffer());
+  const extension=image.type==="image/png"?"png":image.type==="image/webp"?"webp":"jpg",key=`products/${id}/${randomUUID()}.${extension}`,originalKey=`products/${id}/${randomUUID()}.${extension}`,body=Buffer.from(await image.arrayBuffer());if(!validImage(body,image.type))return NextResponse.json({error:"The uploaded file does not match its declared image type."},{status:422});
   const originals=await supabaseAdmin().storage.from("catalogue-originals").upload(originalKey,body,{contentType:image.type,upsert:false});if(originals.error)return NextResponse.json({error:`Original upload failed: ${originals.error.message}`},{status:400});
   const upload=await supabaseAdmin().storage.from("catalogue-images").upload(key,body,{contentType:image.type,upsert:false});if(upload.error){await supabaseAdmin().storage.from("catalogue-originals").remove([originalKey]);return NextResponse.json({error:`Image upload failed: ${upload.error.message}`},{status:400});}
   const {data:existing}=await supabaseAdmin().from("product_images").select("id,sort_order").eq("product_id",id).order("sort_order",{ascending:false}).limit(1);const {data:publicUrl}=supabaseAdmin().storage.from("catalogue-images").getPublicUrl(key);const imagePayload={product_id:id,url:publicUrl.publicUrl,alt_text:product.product_code,sort_order:(existing?.[0]?.sort_order||-1)+1,is_primary:!existing?.length};let {data,error}=await(supabaseAdmin()as any).from("product_images").insert(imagePayload).select().single();if(error&&String(error.message).includes("is_primary")){({data,error}=await(supabaseAdmin()as any).from("product_images").insert({product_id:id,url:publicUrl.publicUrl,alt_text:product.product_code,sort_order:imagePayload.sort_order}).select().single())}
