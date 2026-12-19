@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase";
+import { ProductImageControls } from "@/components/ProductImageControls";
 
 type Category={id:string;name:string}; type Image={id:string;url:string;alt_text:string|null;sort_order:number}; type Product={id:string;product_code:string;product_name:string;corporate_price:number;mrp:number|null;category_id:string|null;is_published:boolean;show_price:boolean;is_archived:boolean;ready_stock:boolean;updated_at:string;categories?:{name:string}|null;product_images?:Image[]};
 const blank={product_code:"",product_name:"",corporate_price:0,mrp:null,department_id:"",category_id:"",brand_id:"",subcategory_ids:[],attribute_ids:[],user_type_ids:[],description:"",short_description:"",moq:1,ready_stock:false,stock_quantity:0,colours:[],branding_options:[],is_published:true,show_price:true,is_new_arrival:false,is_featured:false,display_order:0};
@@ -30,7 +31,7 @@ export function AdminProductManager({ initialProducts, categories, taxonomy }:{i
         <label>User types<select className="field" multiple value={form.user_type_ids||[]} onChange={event=>setForm({...form,user_type_ids:Array.from(event.currentTarget.selectedOptions).map(option=>option.value)})}>{taxonomy.userTypes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <label className="admin-form-wide">Description<textarea className="field" value={form.description || ""} onChange={event => setForm({...form,description:event.target.value})} /></label>
         <label className="admin-form-wide">Product image <input className="field" type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>{const file=event.target.files?.[0]||null;setImage(file);setPreview(file?URL.createObjectURL(file):"");}} /><small>JPEG, PNG or WebP, maximum 8 MB. The original is retained privately; the public image is linked after save.</small>{preview&&<img className="admin-image-preview" src={preview} alt="Selected product preview"/>}</label>
-        {form.id&&form.product_images?.length>0&&<div className="admin-form-wide"><b>Current images</b><div className="admin-image-list">{form.product_images.map((item:Image)=><div key={item.id}><img className="admin-image-preview" src={item.url} alt={item.alt_text||form.product_name}/><button className="btn small alt" type="button" onClick={()=>removeImage(form,item.id)}>Remove</button></div>)}</div></div>}
+        {form.id&&form.product_images?.length>0&&<div className="admin-form-wide"><b>Current images</b><ProductImageControls productId={form.id} images={form.product_images} onRemove={(imageId)=>removeImage(form,imageId)}/></div>}
         <label className="admin-switch"><input type="checkbox" checked={!!form.is_published} onChange={event => setForm({...form,is_published:event.target.checked})} /><span>Publish on catalogue</span></label>
         <label className="admin-switch"><input type="checkbox" checked={!!form.show_price} onChange={event => setForm({...form,show_price:event.target.checked})} /><span>Show price publicly</span></label>
       </div><button className="btn" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save product"}</button>
