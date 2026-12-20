@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Product } from "@/lib/types";
+import { ProductActions } from "@/components/ProductActions";
 
 type SourcePrices = { without_branding?: number | string | null; with_branding?: number | string | null; price?: number | string | null };
 
@@ -31,7 +32,7 @@ export function PriceSummary({ product }: { product: Product }) {
   return <div className="price">₹{Number(product.corporate_price).toLocaleString("en-IN")}</div>;
 }
 
-export function ProductCard({ product, selectable = false }: { product: Product; selectable?: boolean }) {
+export function ProductCard({ product }: { product: Product }) {
   const image = [...(product.product_images || [])].sort((a, b) => Number(!!b.is_primary) - Number(!!a.is_primary) || a.sort_order - b.sort_order)[0];
   return <article className="card product-card reveal-card">
     <div className="product-image">
@@ -39,7 +40,7 @@ export function ProductCard({ product, selectable = false }: { product: Product;
       <span className="stock-badge">{product.ready_stock ? "Ready stock" : "Made to order"}</span>
     </div>
     <div className="cardbody">
-      {selectable && <label className="select-product"><input aria-label={`Select ${product.product_name}`} type="checkbox" data-code={product.product_code} /> Select for PDF</label>}
+      <ProductActions product={product} />
       <div className="meta">{product.product_code} · {[product.primaryCategory?.name, product.category?.name].filter(Boolean).join(" · ") || "Catalogue"}</div>
       <Link href={`/catalogue/${encodeURIComponent(product.product_code)}`}><h3>{product.product_name}</h3></Link>
       {product.description && <p className="product-description">{product.description}</p>}

@@ -4,6 +4,7 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { PriceSummary, sourcePrices } from "@/components/ProductCard";
 import { productByCode } from "@/lib/catalogue";
+import { ProductActions } from "@/components/ProductActions";
 
 export default async function Detail({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
@@ -24,6 +25,7 @@ export default async function Detail({ params }: { params: Promise<{ code: strin
       <div className="reveal-card" style={{ animationDelay:"80ms" }}>
         <div className="eyebrow">{product.product_code}</div>
         <h1 className="detail-heading">{product.product_name}</h1>
+        <ProductActions product={product} />
         {product.description && <p className="detail-copy">{product.description}</p>}
         <div className="detail-price"><strong>Pricing</strong><PriceSummary product={product} />{!prices.with_branding && !prices.without_branding && !prices.price && <small>Price shown is catalogue price. GST is applicable where stated in the source catalogue.</small>}</div>
         <Link className="btn" href={`/contact?interest=${encodeURIComponent(interest)}`}>Enquire about this product</Link>

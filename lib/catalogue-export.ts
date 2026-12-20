@@ -2,6 +2,13 @@ import type { Query } from "@/lib/types";
 
 const MAX_FILENAME_LENGTH = 96;
 
+export function selectedProductIds(value: unknown, maximum: number): string[] {
+  if (!Array.isArray(value) || !value.length || value.some(id => typeof id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))) throw new Error("Please select valid products.");
+  const ids = [...new Set(value as string[])];
+  if (ids.length > maximum) throw new Error(`Please select no more than ${maximum} products.`);
+  return ids;
+}
+
 export type ExportQuery = Pick<Query, "q" | "primary" | "category" | "brand" | "min" | "max" | "stock" | "new" | "sort">;
 
 function compact(value: string) { return value.replace(/\s+/g, " ").trim(); }

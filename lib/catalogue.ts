@@ -8,7 +8,9 @@ function dto(product: any) { const visible = product.show_price === true; return
 
 export async function listProducts(query: Query = {}) {
   const db:any = supabaseAdmin();
-  const {data,error} = await db.from("products").select("id,product_code,product_name,description,corporate_price,mrp,customer_remarks,show_price,moq,ready_stock,colours,material,branding_options,branding_area,dimensions,is_new_arrival,is_featured,created_at,categories(name,slug),departments(name,slug),brands(name)").eq("is_archived",false).eq("is_published",true).limit(1000);
+  let productQuery = db.from("products").select("id,product_code,product_name,description,corporate_price,mrp,customer_remarks,show_price,moq,ready_stock,colours,material,branding_options,branding_area,dimensions,is_new_arrival,is_featured,created_at,categories(name,slug),departments(name,slug),brands(name)").eq("is_archived",false).eq("is_published",true);
+  if (query.ids) productQuery = productQuery.in("id", query.ids);
+  const {data,error} = await productQuery.limit(1000);
   if (error) throw error;
   let rows = (data||[]).map((product:any) => ({...product,_filterPrice:filterPrice(product)}));
   if (query.q) { const needle=query.q.toLowerCase(); rows=rows.filter((product:any)=>`${product.product_code} ${product.product_name} ${product.description||""}`.toLowerCase().includes(needle)); }

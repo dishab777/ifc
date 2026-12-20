@@ -2,35 +2,20 @@ import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { ProductCard } from "@/components/ProductCard";
-import { CollectionSlideshow } from "@/components/CollectionSlideshow";
-import { Reveal } from "@/components/Reveal";
-import { listCategories, listCollectionImages, listProducts } from "@/lib/catalogue";
+import { Collections } from "@/components/Collections";
+import { listCategories, listPrimaryCategories, listProducts } from "@/lib/catalogue";
 
-const collectionDescriptions: Record<string, string> = {
-  "metal-keychain": "Practical metal accessories for everyday brand recall.",
-  "metal-pen": "Executive writing instruments for meetings and gifting.",
-  notebooks: "Notebook and organiser options ready for personalisation.",
-  organisers: "Organised workday essentials for teams and clients.",
-  "corporate-gift-sets": "Curated combinations for milestone moments.",
-};
+export const dynamic = "force-dynamic";
 
 export default async function Home() {
   let products: any[] = [];
-  let categories: { name: string; slug: string }[] = [];
-  let collectionImages: Record<string, { url: string; alt_text: string | null }[]> = {};
+  let categories: any[] = [], primaries: any[] = [];
   try {
-    [products, categories] = await Promise.all([
+    [products, categories, primaries] = await Promise.all([
       listProducts({ limit:3, sort:"newest" }).then(result => result.products),
-      listCategories(),
+      listCategories(), listPrimaryCategories(),
     ]);
-  } catch (error) {
-    console.error("Unable to load the homepage catalogue.", error);
-  }
-  try {
-    collectionImages = await listCollectionImages(categories.map(category => category.slug));
-  } catch (error) {
-    console.error("Unable to load homepage category images.", error);
-  }
+  } catch (error) { console.error("Unable to load the homepage catalogue.", error); }
   return <><Nav /><main>
     <section id="home" className="hero">
       <div className="shell hero-grid">
@@ -45,10 +30,7 @@ export default async function Home() {
     </section>
 
     <section id="collections" className="section shell">
-      <Reveal className="collection-heading"><div><div className="eyebrow">Explore categories</div><h2>Designed for every brand moment.</h2></div><Link className="meta" href="/catalogue" style={{ color:"var(--primary)" }}>View all products →</Link></Reveal>
-      {categories.length ? <div className="collection-grid">{categories.slice(0, 6).map((category, index) => <Reveal key={category.slug} as="div" delay={index * 90} className="collection-reveal"><Link className="collection-card" href={`/catalogue?category=${encodeURIComponent(category.slug)}`} aria-label={`Explore ${category.name} category`}>
-        <div className="collection-art"><CollectionSlideshow images={collectionImages[category.slug] || []} /></div><div className="collection-copy"><div className="meta">Category 0{index+1}</div><h3>{category.name}</h3><p>{collectionDescriptions[category.slug] || "Explore verified products and current catalogue details."}</p></div>
-      </Link></Reveal>)}</div> : <div className="empty">Categories will appear from the live product catalogue.</div>}
+      <Collections primaries={primaries} categories={categories} />
     </section>
 
     <section id="services" className="section feature-band">
