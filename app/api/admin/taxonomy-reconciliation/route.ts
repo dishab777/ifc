@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { adminFromRequest } from "@/lib/admin";
 import { supabaseAdmin } from "@/lib/supabase";
+import { canChangeOwnerConfirmation, taxonomyReconciliationStatuses } from "@/lib/taxonomy-reconciliation";
 
-const statusSchema=z.enum(["pending","in_progress","ready_for_approval","needs_clarification"]);
+const statusSchema=z.enum(taxonomyReconciliationStatuses);
 const updateSchema = z.object({ product_id:z.string().uuid(), proposed_department_id:z.string().uuid().nullable(), proposed_category_id:z.string().uuid().nullable(), status:statusSchema, notes:z.string().max(2000).nullable().optional(), owner_confirmed:z.boolean().optional(), expected_updated_at:z.string().datetime().optional() });
 const missing = (error:any) => error?.code === "42P01" || /taxonomy_reconciliation_items/i.test(error?.message || "");
 
@@ -22,7 +23,7 @@ export async function PATCH(request:NextRequest) {
   const admin=await adminFromRequest(request); if(!admin)return NextResponse.json({error:"Forbidden"},{status:403}); const parsed=updateSchema.safeParse(await request.json()); if(!parsed.success)return NextResponse.json({error:parsed.error.flatten()},{status:422}); const input=parsed.data;
   if(Boolean(input.proposed_department_id)!==Boolean(input.proposed_category_id))return NextResponse.json({error:"Select both a primary and a secondary category, or neither."},{status:422});
   const db:any=supabaseAdmin(); if(input.proposed_category_id){const {data:category,error}=await db.from("categories").select("department_id").eq("id",input.proposed_category_id).maybeSingle();if(error||!category||category.department_id!==input.proposed_department_id)return NextResponse.json({error:"The secondary category must belong to the selected primary category."},{status:422});}
-  if(input.owner_confirmed&&admin.role!=="owner")return NextResponse.json({error:"Only an owner can confirm a proposed product mapping."},{status:403});
+  if(!canChangeOwnerConfirmation(admin.role, input.owner_confirmed !== undefined))return NextResponse.json({error:"Only an owner can change proposed product confirmation."},{status:403});
   if(input.status==="ready_for_approval"&&(!input.proposed_department_id||!input.proposed_category_id))return NextResponse.json({error:"A complete valid mapping is required before a product is ready for approval."},{status:422});
   const changes:any={...input,updated_at:new Date().toISOString()};delete changes.expected_updated_at;let update=db.from("taxonomy_reconciliation_items").update(changes).eq("product_id",input.product_id);if(input.expected_updated_at)update=update.eq("updated_at",input.expected_updated_at);const {data,error}=await update.select().maybeSingle(); if(error)return NextResponse.json({error:error.message},{status:400});if(!data)return NextResponse.json({error:"This review changed elsewhere. Refresh before saving again."},{status:409}); return NextResponse.json(data);
 }
