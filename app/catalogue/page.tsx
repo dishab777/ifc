@@ -1,19 +1,19 @@
 import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
-import { ProductCard } from "@/components/ProductCard";
 import { CatalogueExport } from "@/components/CatalogueExport";
+import { InfiniteProductGrid } from "@/components/InfiniteProductGrid";
 import { listCategories, listPrimaryCategories, listProducts } from "@/lib/catalogue";
 
 export default async function Catalogue({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const p = await searchParams;
-  const query = { q:p.q, primary:p.primary, category:p.category, brand:p.brand, min:p.min ? Number(p.min) : undefined, max:p.max ? Number(p.max) : undefined, stock:p.stock as "ready" | "out" | undefined, new:p.new === "true", sort:p.sort, page:p.page ? Number(p.page) : 1 };
-  let result = { products: [] as any[], total: 0, page: 1, limit: 24 };
+  const query = { q:p.q, primary:p.primary, category:p.category, brand:p.brand, min:p.min ? Number(p.min) : undefined, max:p.max ? Number(p.max) : undefined, stock:p.stock as "ready" | "out" | undefined, new:p.new === "true", sort:p.sort, page:1, limit:24 };
+  let result = { products: [] as any[], total: 0, page: 1, limit: 24, hasMore: false };
   let primaries: any[] = [], secondaries: any[] = [];
   try { [result, primaries, secondaries] = await Promise.all([listProducts(query), listPrimaryCategories(), listCategories()]); } catch {}
   const activePrimary = primaries.find(primary => primary.slug === p.primary);
   const visibleSecondaries = p.primary ? secondaries.filter(category => category.department_id === activePrimary?.id) : secondaries;
-  const activeQuery = Object.entries(p).filter(([, value]) => value !== undefined) as [string, string][];
+  const activeQuery = Object.entries(p).filter(([key, value]) => key !== "page" && value !== undefined) as [string, string][];
   const heading = p.category ? secondaries.find(category => category.slug === p.category)?.name || "Secondary category" : activePrimary?.name || "Find the right fit";
   const secondaryHref = (slug:string) => `/catalogue?${new URLSearchParams(p.primary ? {primary:p.primary,category:slug} : {category:slug}).toString()}`;
 
@@ -43,8 +43,7 @@ export default async function Catalogue({ searchParams }: { searchParams: Promis
       {visibleSecondaries.length > 0 && <nav className="category-pills" aria-label="Browse secondary categories">{p.primary && <Link className="category-pill" href={`/catalogue?primary=${encodeURIComponent(p.primary)}`}>All in {activePrimary?.name}</Link>}{visibleSecondaries.map(category => <Link className="category-pill" key={category.slug} href={secondaryHref(category.slug)}>{category.name}</Link>)}</nav>}
       <p className="meta">{result.total} products · PDF exports include at most {process.env.MAX_PDF_PRODUCTS || 100} products</p>
       <CatalogueExport query={Object.fromEntries(activeQuery)} />
-      {result.products.length ? <div className="grid" style={{ marginTop:20 }}>{result.products.map((product:any) => <ProductCard product={product} key={product.id} />)}</div> : <div className="empty">No products match these filters yet. Try broadening your search.</div>}
-      {result.total > result.limit && <nav className="category-pills" aria-label="Pagination" style={{ justifyContent:"center" }}>{Array.from({ length: Math.ceil(result.total / result.limit) }, (_, index) => index + 1).slice(0, 12).map(number => <Link className="category-pill" key={number} href={`/catalogue?${new URLSearchParams({...Object.fromEntries(activeQuery), page:String(number)}).toString()}`}>{number}</Link>)}</nav>}
+      <InfiniteProductGrid key={new URLSearchParams(Object.fromEntries(activeQuery)).toString()} initialProducts={result.products} initialHasMore={result.hasMore} query={Object.fromEntries(activeQuery)} total={result.total} />
     </section>
   </main><Footer /></>;
 }

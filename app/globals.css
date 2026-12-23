@@ -193,6 +193,12 @@ h1, h2, .display { font-family: "Playfair Display", Georgia, serif; }
 .export-options { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .export-options select { width:auto; margin:0; }
 .empty { padding:60px 20px; text-align:center; border:1px dashed var(--line); border-radius:var(--radius); background:var(--surface); color:var(--muted); }
+.empty a { color:var(--primary); font-weight:800; text-decoration:underline; }
+.catalogue-sentinel { height:1px; margin-top:20px; }
+.catalogue-skeletons { margin-top:18px; }
+.catalogue-skeletons span { min-height:340px; border-radius:var(--radius); background:linear-gradient(90deg,var(--surface-2) 25%,var(--surface) 50%,var(--surface-2) 75%); background-size:200% 100%; animation:skeleton-shimmer 1.4s ease-in-out infinite; }
+.catalogue-load-error { display:flex; align-items:center; justify-content:center; gap:12px; margin:20px 0; padding:14px; border:1px solid color-mix(in srgb,var(--danger) 36%,var(--line)); border-radius:14px; background:var(--surface); color:var(--danger); }
+.catalogue-end { margin:24px 0 4px; text-align:center; color:var(--muted); font-size:.82rem; }
 
 .detail-grid { display:grid; grid-template-columns:minmax(320px,1.08fr) minmax(300px,.92fr); gap:46px; }
 .detail-image { height:520px; border:1px solid var(--line); border-radius:var(--radius-lg); overflow:hidden; background:var(--surface-2); box-shadow:var(--shadow); }

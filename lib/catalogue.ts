@@ -1,46 +1,32 @@
+import { publicSecondaryCategories } from "./public-categories";
 import { supabaseAdmin } from "./supabase";
 import { Query } from "./types";
-import { publicSecondaryCategories } from "./public-categories";
 
-const sorters: Record<string, [string, number]> = { "name-asc":["product_name",1], "name-desc":["product_name",-1], "price-asc":["_filterPrice",1], "price-desc":["_filterPrice",-1], code:["product_code",1], newest:["created_at",-1], ready:["ready_stock",-1] };
-function source(remarks: unknown) { try { return remarks ? JSON.parse(String(remarks)) : {}; } catch { return {}; } }
-function filterPrice(product: any) { const values = [product.corporate_price, source(product.customer_remarks).price, source(product.customer_remarks).without_branding, source(product.customer_remarks).with_branding].map(Number).filter(Number.isFinite); return values.length ? Math.min(...values) : null; }
-function dto(product: any) { const visible = product.show_price === true; return { id:product.id, product_code:product.product_code, product_name:product.product_name, description:product.description, moq:product.moq, ready_stock:product.ready_stock, colours:product.colours||[], material:product.material, branding_options:product.branding_options||[], branding_area:product.branding_area, dimensions:product.dimensions, is_new_arrival:product.is_new_arrival, is_featured:product.is_featured, created_at:product.created_at, show_price:visible, ...(visible ? {corporate_price:product.corporate_price,mrp:product.mrp,customer_remarks:product.customer_remarks} : {}), category:product.categories ? {name:product.categories.name,slug:product.categories.slug} : null, primaryCategory:product.departments ? {name:product.departments.name,slug:product.departments.slug} : null, brand:product.brands ? {name:product.brands.name} : null }; }
+const sorters: Record<string, { column: string; ascending: boolean }> = {
+  "name-asc": { column: "product_name", ascending: true }, "name-desc": { column: "product_name", ascending: false },
+  "price-asc": { column: "corporate_price", ascending: true }, "price-desc": { column: "corporate_price", ascending: false },
+  code: { column: "product_code", ascending: true }, newest: { column: "created_at", ascending: false }, ready: { column: "ready_stock", ascending: false },
+};
+const productFields = "id,product_code,product_name,description,corporate_price,mrp,customer_remarks,show_price,moq,ready_stock,colours,material,branding_options,branding_area,dimensions,is_new_arrival,is_featured,created_at,categories(name,slug),departments(name,slug),brands(name)";
 
-export async function listProducts(query: Query = {}) {
-  const db:any = supabaseAdmin();
-  let productQuery = db.from("products").select("id,product_code,product_name,description,corporate_price,mrp,customer_remarks,show_price,moq,ready_stock,colours,material,branding_options,branding_area,dimensions,is_new_arrival,is_featured,created_at,categories(name,slug),departments(name,slug),brands(name)").eq("is_archived",false).eq("is_published",true);
-  if (query.ids) productQuery = productQuery.in("id", query.ids);
-  const {data,error} = await productQuery.limit(1000);
-  if (error) throw error;
-  let rows = (data||[]).map((product:any) => ({...product,_filterPrice:filterPrice(product)}));
-  if (query.q) { const needle=query.q.toLowerCase(); rows=rows.filter((product:any)=>`${product.product_code} ${product.product_name} ${product.description||""}`.toLowerCase().includes(needle)); }
-  if (query.primary) rows=rows.filter((product:any)=>product.departments?.slug===query.primary);
-  if (query.category) rows=rows.filter((product:any)=>product.categories?.slug===query.category);
-  if (query.brand) rows=rows.filter((product:any)=>product.brands?.name===query.brand);
-  if (query.min !== undefined) rows=rows.filter((product:any)=>product._filterPrice !== null && product._filterPrice >= query.min!);
-  if (query.max !== undefined) rows=rows.filter((product:any)=>product._filterPrice !== null && product._filterPrice <= query.max!);
-  if (query.stock) rows=rows.filter((product:any)=>query.stock === "ready" ? product.ready_stock : !product.ready_stock);
-  if (query.new) rows=rows.filter((product:any)=>product.is_new_arrival);
-  const [key,direction] = sorters[query.sort||"newest"] || sorters.newest;
-  rows.sort((left:any,right:any)=>((left[key]??"")>(right[key]??"")?1:(left[key]??"")<(right[key]??"")?-1:0)*direction);
-  const total=rows.length,page=Math.max(1,query.page||1),limit=Math.min(100,Math.max(1,query.limit||24)),slice=rows.slice((page-1)*limit,page*limit),ids=slice.map((product:any)=>product.id);
-  const {data:images}=ids.length ? await db.from("product_images").select("product_id,url,alt_text,sort_order,is_primary").in("product_id",ids).order("is_primary",{ascending:false}).order("sort_order") : {data:[]};
-  return { products:slice.map((product:any)=>({...dto(product),product_images:(images||[]).filter((image:any)=>image.product_id===product.id).map((image:any)=>({url:image.url,alt_text:image.alt_text,sort_order:image.sort_order,is_primary:image.is_primary}))})), total,page,limit };
-}
+function dto(product: any) { const visible = product.show_price === true; return { id:product.id,product_code:product.product_code,product_name:product.product_name,description:product.description,moq:product.moq,ready_stock:product.ready_stock,colours:product.colours||[],material:product.material,branding_options:product.branding_options||[],branding_area:product.branding_area,dimensions:product.dimensions,is_new_arrival:product.is_new_arrival,is_featured:product.is_featured,created_at:product.created_at,show_price:visible,...(visible?{corporate_price:product.corporate_price,mrp:product.mrp,customer_remarks:product.customer_remarks}:{}),category:product.categories?{name:product.categories.name,slug:product.categories.slug}:null,primaryCategory:product.departments?{name:product.departments.name,slug:product.departments.slug}:null,brand:product.brands?{name:product.brands.name}:null }; }
+function safeSearch(value:string) { return value.replace(/[,%()]/g," ").trim().replace(/\s+/g," "); }
+async function relationId(table:"departments"|"categories"|"brands",field:"slug"|"name",value?:string) { if(!value)return undefined; const {data,error}=await(supabaseAdmin()as any).from(table).select("id").eq(field,value).maybeSingle();if(error)throw error;return data?.id||null; }
 
-export async function listPrimaryCategories() {
-  const {data,error}=await (supabaseAdmin() as any).from("departments").select("id,name,slug,description,display_order").eq("is_archived",false).eq("is_published",true).order("display_order").order("name");
-  if (error) throw error; return data||[];
+export async function listProducts(query:Query={}) {
+  const db:any=supabaseAdmin(),limit=Math.min(100,Math.max(1,query.limit||24)),page=Math.max(1,query.page||1);
+  const [departmentId,categoryId,brandId]=await Promise.all([relationId("departments","slug",query.primary),relationId("categories","slug",query.category),relationId("brands","name",query.brand)]);
+  if((query.primary&&!departmentId)||(query.category&&!categoryId)||(query.brand&&!brandId))return{products:[],total:query.includeTotal===false?null:0,page,limit,hasMore:false};
+  let productQuery:any=db.from("products").select(productFields,{count:query.includeTotal===false?undefined:"exact"}).eq("is_archived",false).eq("is_published",true);
+  if(query.ids)productQuery=productQuery.in("id",query.ids);if(departmentId)productQuery=productQuery.eq("department_id",departmentId);if(categoryId)productQuery=productQuery.eq("category_id",categoryId);if(brandId)productQuery=productQuery.eq("brand_id",brandId);if(query.stock)productQuery=productQuery.eq("ready_stock",query.stock==="ready");if(query.new)productQuery=productQuery.eq("is_new_arrival",true);if(query.min!==undefined)productQuery=productQuery.gte("corporate_price",query.min);if(query.max!==undefined)productQuery=productQuery.lte("corporate_price",query.max);
+  if(query.q){const needle=safeSearch(query.q);if(needle)productQuery=productQuery.or(`product_code.ilike.%${needle}%,product_name.ilike.%${needle}%,description.ilike.%${needle}%`);}
+  const sorter=sorters[query.sort||"newest"]||sorters.newest,start=(page-1)*limit,{data,error,count}=await productQuery.order(sorter.column,{ascending:sorter.ascending,nullsFirst:false}).order("id",{ascending:true}).range(start,start+limit);
+  if(error)throw error;const rows=data||[],productsForPage=rows.slice(0,limit),ids=productsForPage.map((product:any)=>product.id),{data:images,error:imageError}=ids.length?await db.from("product_images").select("product_id,url,alt_text,sort_order,is_primary").in("product_id",ids).order("is_primary",{ascending:false}).order("sort_order"):{data:[],error:null};if(imageError)throw imageError;
+  return{products:productsForPage.map((product:any)=>({...dto(product),product_images:(images||[]).filter((image:any)=>image.product_id===product.id).map((image:any)=>({url:image.url,alt_text:image.alt_text,sort_order:image.sort_order,is_primary:image.is_primary}))})),total:query.includeTotal===false?null:count||0,page,limit,hasMore:query.includeTotal===false?rows.length>limit:start+productsForPage.length<(count||0)};
 }
-export async function listSecondaryCategories(primaryId?: string) {
-  // A public secondary category must belong to a published primary category.
-  // Unassigned legacy records remain available to admins for reconciliation,
-  // but must not appear as customer-facing filter choices.
-  let query:any=(supabaseAdmin() as any).from("categories").select("id,name,slug,department_id,short_description,display_order").eq("is_published",true).not("department_id","is",null).order("display_order").order("name");
-  if (primaryId) query=query.eq("department_id",primaryId); const {data,error}=await query; if (error) throw error; return publicSecondaryCategories(data||[]);
-}
+export async function listPrimaryCategories(){const{data,error}=await(supabaseAdmin()as any).from("departments").select("id,name,slug,description,display_order").eq("is_archived",false).eq("is_published",true).order("display_order").order("name");if(error)throw error;return data||[];}
+export async function listSecondaryCategories(primaryId?:string){let query:any=(supabaseAdmin()as any).from("categories").select("id,name,slug,department_id,short_description,display_order").eq("is_published",true).not("department_id","is",null).order("display_order").order("name");if(primaryId)query=query.eq("department_id",primaryId);const{data,error}=await query;if(error)throw error;return publicSecondaryCategories(data||[]);}
 /** Legacy name retained for homepage compatibility: these are secondary categories. */
-export async function listCategories() { return listSecondaryCategories(); }
-export async function listCollectionImages(categorySlugs:string[]) { const {products}=await listProducts({limit:60}); const result:Record<string,any[]>={}; categorySlugs.forEach(slug=>result[slug]=[]); products.forEach((product:any)=>{const slug=product.category?.slug;if(slug&&result[slug]&&product.product_images?.[0]&&result[slug].length<5)result[slug].push(product.product_images[0]);}); return result; }
-export async function productByCode(code:string) { const {products}=await listProducts({q:code,limit:60}); return products.find((product:any)=>product.product_code===code)||null; }
+export async function listCategories(){return listSecondaryCategories();}
+export async function listCollectionImages(categorySlugs:string[]){const{products}=await listProducts({limit:60});const result:Record<string,any[]>={};categorySlugs.forEach(slug=>result[slug]=[]);products.forEach((product:any)=>{const slug=product.category?.slug;if(slug&&result[slug]&&product.product_images?.[0]&&result[slug].length<5)result[slug].push(product.product_images[0]);});return result;}
+export async function productByCode(code:string){const db:any=supabaseAdmin(),{data,error}=await db.from("products").select(productFields).eq("product_code",code).eq("is_archived",false).eq("is_published",true).maybeSingle();if(error||!data)return null;const{data:images,error:imageError}=await db.from("product_images").select("url,alt_text,sort_order,is_primary").eq("product_id",data.id).order("is_primary",{ascending:false}).order("sort_order");if(imageError)throw imageError;return{...dto(data),product_images:images||[]} as any;}
