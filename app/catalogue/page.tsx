@@ -13,7 +13,7 @@ export default async function Catalogue({ searchParams }: { searchParams: Promis
   try { [result, primaries, secondaries] = await Promise.all([listProducts(query), listPrimaryCategories(), listCategories()]); } catch {}
   const activePrimary = primaries.find(primary => primary.slug === p.primary);
   const visibleSecondaries = p.primary ? secondaries.filter(category => category.department_id === activePrimary?.id) : secondaries;
-  const activeQuery = Object.entries(p).filter(([key, value]) => key !== "page" && value !== undefined) as [string, string][];
+  const activeQuery = Object.entries(p).filter(([key, value]) => key !== "page" && value !== undefined && value !== "") as [string, string][];
   const heading = p.category ? secondaries.find(category => category.slug === p.category)?.name || "Secondary category" : activePrimary?.name || "Find the right fit";
   const secondaryHref = (slug:string) => `/catalogue?${new URLSearchParams(p.primary ? {primary:p.primary,category:slug} : {category:slug}).toString()}`;
 

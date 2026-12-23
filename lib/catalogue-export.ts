@@ -22,7 +22,7 @@ export function cleanExportQuery(value: unknown): ExportQuery {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   const input = value as Record<string, unknown>;
   const text = (key: string, max = 100) => typeof input[key] === "string" ? compact(input[key]).slice(0, max) || undefined : undefined;
-  const number = (key: string) => { const raw = input[key], result = typeof raw === "number" ? raw : typeof raw === "string" ? Number(raw) : NaN; return Number.isFinite(result) && result >= 0 ? result : undefined; };
+  const number = (key: string) => { const raw = input[key]; if (typeof raw === "string" && raw.trim() === "") return undefined; const result = typeof raw === "number" ? raw : typeof raw === "string" ? Number(raw) : NaN; return Number.isFinite(result) && result >= 0 ? result : undefined; };
   const sort = text("sort", 24);
   return { q: text("q"), primary: text("primary", 80), category: text("category", 80), brand: text("brand", 80), min: number("min"), max: number("max"), stock: input.stock === "ready" || input.stock === "out" ? input.stock : undefined, new: input.new === true || input.new === "true" ? true : undefined, sort: sort && ["newest", "price-asc", "price-desc", "name-asc", "name-desc", "code", "ready"].includes(sort) ? sort : undefined };
 }
@@ -36,3 +36,4 @@ export function exportDescriptor(query: ExportQuery, categoryName?: string | nul
 }
 
 export function productPageCount(products: number) { return Math.max(1, Math.ceil(products / 6)); }
+export function exportLimitMessage(maximum: number) { return `This filter matches more than ${maximum} products. Narrow your search or use selected products to create a catalogue of up to ${maximum} products.`; }

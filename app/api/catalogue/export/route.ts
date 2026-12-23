@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { PDFDocument, PDFFont, PDFPage, StandardFonts, rgb } from "pdf-lib";
 import sharp from "sharp";
 import { listProducts } from "@/lib/catalogue";
-import { cleanExportQuery, exportDescriptor, productPageCount, selectedProductIds } from "@/lib/catalogue-export";
+import { cleanExportQuery, exportDescriptor, exportLimitMessage, productPageCount, selectedProductIds } from "@/lib/catalogue-export";
 import { supabaseAdmin } from "@/lib/supabase";
 
 export const runtime = "nodejs";
@@ -80,8 +80,9 @@ export async function POST(request: NextRequest) {
       try { ids = selectedProductIds(input.ids, maximum); }
       catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Please select valid products." }, { status: 422 }); }
     }
-    const query = ids ? {} : cleanExportQuery(rawQuery), { products } = await listProducts({ ...query, ids, page: 1, limit: maximum });
+    const query = ids ? {} : cleanExportQuery(rawQuery), { products, hasMore } = await listProducts({ ...query, ids, page: 1, limit: maximum });
     if (ids && products.length !== ids.length) return NextResponse.json({ error: "Some selected products are no longer available. Please update your selection." }, { status: 422 });
+    if (!ids && hasMore) return NextResponse.json({ error: exportLimitMessage(maximum) }, { status: 422 });
     if (!products.length) return NextResponse.json({ error: "No public products match these filters." }, { status: 422 });
     const visible = products as Product[], categoryName = query.category ? visible[0]?.category?.name || null : query.primary ? visible[0]?.primaryCategory?.name || null : null, descriptor = ids ? { title: "Selected Products", detail: "", filename: "IFC-selected-products.pdf" } : exportDescriptor(query, categoryName), totalPages = productPageCount(visible.length);
     const subtitle = [descriptor.detail || (categoryName || "All Products"), `${visible.length} Products`, "India Forms Centre"].filter(Boolean).join(" • ");
