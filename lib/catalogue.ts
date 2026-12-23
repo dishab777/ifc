@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "./supabase";
 import { Query } from "./types";
+import { publicSecondaryCategories } from "./public-categories";
 
 const sorters: Record<string, [string, number]> = { "name-asc":["product_name",1], "name-desc":["product_name",-1], "price-asc":["_filterPrice",1], "price-desc":["_filterPrice",-1], code:["product_code",1], newest:["created_at",-1], ready:["ready_stock",-1] };
 function source(remarks: unknown) { try { return remarks ? JSON.parse(String(remarks)) : {}; } catch { return {}; } }
@@ -33,8 +34,11 @@ export async function listPrimaryCategories() {
   if (error) throw error; return data||[];
 }
 export async function listSecondaryCategories(primaryId?: string) {
-  let query:any=(supabaseAdmin() as any).from("categories").select("id,name,slug,department_id,short_description,display_order").eq("is_published",true).order("display_order").order("name");
-  if (primaryId) query=query.eq("department_id",primaryId); const {data,error}=await query; if (error) throw error; return data||[];
+  // A public secondary category must belong to a published primary category.
+  // Unassigned legacy records remain available to admins for reconciliation,
+  // but must not appear as customer-facing filter choices.
+  let query:any=(supabaseAdmin() as any).from("categories").select("id,name,slug,department_id,short_description,display_order").eq("is_published",true).not("department_id","is",null).order("display_order").order("name");
+  if (primaryId) query=query.eq("department_id",primaryId); const {data,error}=await query; if (error) throw error; return publicSecondaryCategories(data||[]);
 }
 /** Legacy name retained for homepage compatibility: these are secondary categories. */
 export async function listCategories() { return listSecondaryCategories(); }

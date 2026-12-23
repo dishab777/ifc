@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {requireAdmin} from "@/lib/auth";
 import {supabaseAdmin} from "@/lib/supabase";
 import {PricingManager} from "@/components/PricingManager";
